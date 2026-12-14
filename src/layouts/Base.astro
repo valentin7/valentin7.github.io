@@ -7,7 +7,6 @@ const { title, description = site.description, heading } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const fullTitle = title ? `${title} · ${site.name}` : site.name;
 const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
-const at = site.nav.findIndex((item) => isCurrent(item.href));
 ---
 <!doctype html>
 <html lang="en">
@@ -25,25 +24,9 @@ const at = site.nav.findIndex((item) => isCurrent(item.href));
   </head>
   <body>
     <canvas id="water" aria-hidden="true"></canvas>
-    <nav class="rail" aria-label="Main" style={`--at:${at};--count:${site.nav.length}`}>
-      {at >= 0 && <span class="marker" aria-hidden="true"></span>}
+    <nav class="rail" aria-label="Main">
       {site.nav.map((item) => <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>{item.label}</a>)}
     </nav>
-    <script is:inline>
-      // Start the bar where it was on the last page, then let it slide to this one.
-      (function () {
-        var rail = document.querySelector(".rail"), to = rail.style.getPropertyValue("--at"), from = null;
-        try { from = sessionStorage.getItem("at"); sessionStorage.setItem("at", to); } catch (e) {}
-        if (from === null || from === to || +from < 0 || +to < 0) return;
-        rail.dataset.dir = +to > +from ? "down" : "up";
-        rail.classList.add("still");
-        rail.style.setProperty("--at", from);
-        requestAnimationFrame(function () { requestAnimationFrame(function () {
-          rail.classList.remove("still");
-          rail.style.setProperty("--at", to);
-        }); });
-      })();
-    </script>
     <main>
       <div class="top">
         {heading ? <h1>{heading}</h1> : <h1 id="name">{site.name}</h1>}

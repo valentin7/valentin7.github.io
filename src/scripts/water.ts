@@ -1,13 +1,17 @@
-// The page is water: a small height-field simulation drawn as light and shadow over the page.
+// The page is water, drawn as light and shadow over the page. Two things move it:
+//  - a click makes exactly one ring, drawn from a formula (a simulated drop always trails extra rings behind it)
+//  - the pointer drags a wake through a small height-field simulation
 // It replaces the jQuery ripples plugin the 2018 site used. No libraries, no WebGL.
 
 const CELL = 4; // one simulation cell per 4 CSS pixels; the browser smooths the upscale
 const SPEED = 0.15; // wave speed squared, in cells per step. 0.5 is the fastest the grid allows; this is about half that speed
 const DAMPING = 0.976; // slower rings need longer to travel, so they fade over a couple of seconds
+const RING_MS = 2400; // how long a ring lives
+const RING_SPEED = 24 / 1000; // cells per millisecond, about 95px a second
 const STEP_MS = 1000 / 60; // the water moves at the same speed on a 60Hz and a 120Hz screen
 
 export type Water = {
-  drop(x: number, y: number, radius?: number, strength?: number): void;
+  drop(x: number, y: number, strength?: number): void;
   sweep(): void;
   rain(ms: number): void;
 };
@@ -15,7 +19,8 @@ export type Water = {
 export function startWater(canvas: HTMLCanvasElement): Water {
   const ctx = canvas.getContext("2d")!;
   let w = 0, h = 0;
-  let cur = new Float32Array(0), prev = new Float32Array(0);
+  let cur = new Float32Array(0), prev = new Float32Array(0), surface = new Float32Array(0);
+  let rings: { x: number; y: number; born: number; strength: number }[] = [];
   let image: ImageData;
   let hi = [255, 255, 255], lo = [0, 0, 0];
   let running = false;
@@ -33,21 +38,34 @@ export function startWater(canvas: HTMLCanvasElement): Water {
     w = Math.max(8, Math.ceil(innerWidth / CELL));
     h = Math.max(8, Math.ceil(innerHeight / CELL));
     canvas.width = w; canvas.height = h;
-    cur = new Float32Array(w * h); prev = new Float32Array(w * h);
+    cur = new Float32Array(w * h); prev = new Float32Array(w * h); surface = new Float32Array(w * h);
     image = ctx.createImageData(w, h);
   };
 
-  const drop = (x: number, y: number, radius = 5, strength = 1) => {
-    const cx = Math.round(x / CELL), cy = Math.round(y / CELL);
-    for (let j = -radius; j <= radius; j++) {
-      for (let i = -radius; i <= radius; i++) {
-        const px = cx + i, py = cy + j;
-        if (px < 1 || py < 1 || px >= w - 1 || py >= h - 1) continue;
-        const d = Math.sqrt(i * i + j * j) / radius;
-        if (d < 1) cur[py * w + px] -= strength * (Math.cos(d * Math.PI) + 1) * 0.5;
+  const drop = (x: number, y: number, strength = 1) => {
+    rings.push({ x: x / CELL, y: y / CELL, born: performance.now(), strength });
+    wake();
+  };
+
+  // Add each living ring to the surface: one smooth ridge at its current radius, widening and fading as it travels.
+  const addRings = (now: number) => {
+    rings = rings.filter((r) => now - r.born < RING_MS);
+    for (const ring of rings) {
+      const age = now - ring.born, u = age / RING_MS;
+      const radius = age * RING_SPEED;
+      const sigma = 2.2 + 3 * u;
+      const amp = ring.strength * 1.3 * (1 - u) * (1 - u) * Math.min(1, age / 120);
+      const reach = radius + sigma * 3;
+      const x0 = Math.max(1, Math.floor(ring.x - reach)), x1 = Math.min(w - 2, Math.ceil(ring.x + reach));
+      const y0 = Math.max(1, Math.floor(ring.y - reach)), y1 = Math.min(h - 2, Math.ceil(ring.y + reach));
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
+          const d = Math.hypot(x - ring.x, y - ring.y) - radius;
+          if (d > sigma * 3 || d < -sigma * 3) continue;
+          surface[y * w + x] -= amp * Math.exp(-(d * d) / (2 * sigma * sigma));
+        }
       }
     }
-    wake();
   };
 
   const step = () => {
@@ -64,13 +82,15 @@ export function startWater(canvas: HTMLCanvasElement): Water {
     return energy;
   };
 
-  const draw = () => {
+  const draw = (now: number) => {
     const px = image.data;
+    surface.set(cur);
+    addRings(now);
     for (let y = 1; y < h - 1; y++) {
       for (let x = 1; x < w - 1; x++) {
         const i = y * w + x;
         // Light comes from the top left: slopes facing it brighten, slopes facing away darken.
-        const s = (cur[i - 1] - cur[i + 1]) + (cur[i - w] - cur[i + w]);
+        const s = (surface[i - 1] - surface[i + 1]) + (surface[i - w] - surface[i + w]);
         const c = s > 0 ? hi : lo;
         const a = Math.min(Math.abs(s) * 110, c === hi ? 90 : 26);
         const o = i * 4;
@@ -86,12 +106,12 @@ export function startWater(canvas: HTMLCanvasElement): Water {
     last = now;
     while (acc >= STEP_MS) {
       acc -= STEP_MS;
-      if (now < rainUntil && Math.random() < 0.35) drop(Math.random() * innerWidth, Math.random() * innerHeight, 3 + Math.random() * 3, 0.5 + Math.random());
+      if (now < rainUntil && Math.random() < 0.35) drop(Math.random() * innerWidth, Math.random() * innerHeight, 0.35 + Math.random() * 0.5);
       energy = step();
     }
-    draw();
+    draw(now);
     // Still water costs nothing: stop until the next drop.
-    if (energy < 2 && now >= rainUntil) { running = false; ctx.clearRect(0, 0, w, h); return; }
+    if (energy < 2 && rings.length === 0 && now >= rainUntil) { running = false; ctx.clearRect(0, 0, w, h); return; }
     requestAnimationFrame(frame);
   };
   const wake = () => { if (!running && !document.hidden) { running = true; last = 0; acc = STEP_MS; energy = 99; requestAnimationFrame(frame); } };
@@ -128,7 +148,7 @@ export function startWater(canvas: HTMLCanvasElement): Water {
     lastX = e.clientX; lastY = e.clientY; lastAt = now;
     wake();
   }, { passive: true });
-  addEventListener("pointerdown", (e) => drop(e.clientX, e.clientY, 6, 1), { passive: true });
+  addEventListener("pointerdown", (e) => drop(e.clientX, e.clientY), { passive: true });
 
   return {
     drop,

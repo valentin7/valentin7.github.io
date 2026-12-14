@@ -22,20 +22,19 @@ h1, h2, h3 { font: inherit; margin: 0; }
 #water { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 5; }
 
 /* Left rail */
-.rail { position: fixed; top: 79px; left: max(24px, 8.6vw); display: flex; flex-direction: column; gap: 12px; z-index: 2; }
+.rail { position: fixed; top: 79px; left: max(24px, 8.6vw); display: flex; flex-direction: column; align-items: flex-start; gap: 12px; z-index: 2; }
 .rail a { color: var(--muted); transition: color .2s; }
 .rail a:hover, .rail a[aria-current="page"] { color: var(--ink); }
-/* A thin blue bar marks the current page. Hovering another item draws a faint bar beside it;
-   the real one only moves when you go there, and then it slides from where it was. */
+/* The current page is underlined by hand: two quick pen strokes, drawn in from the left.
+   Hovering another item sketches a lighter one. */
 .rail a { position: relative; }
-.rail .marker, .rail a::before { position: absolute; left: -14px; width: 2px; border-radius: 1px; background: var(--accent); }
-.rail .marker { top: calc(var(--at) * 36px + 5px); bottom: calc((var(--count) - 1 - var(--at)) * 36px + 4px);
-  transition: top .42s cubic-bezier(.3,.8,.2,1), bottom .42s cubic-bezier(.3,.8,.2,1); }
-.rail[data-dir="down"] .marker { transition-delay: .1s, 0s; }
-.rail[data-dir="up"] .marker { transition-delay: 0s, .1s; }
-.rail.still .marker { transition: none; }
-.rail a::before { content: ""; top: 5px; height: 15px; opacity: 0; transform: scaleY(0); transition: opacity .25s, transform .25s; }
-.rail a:not([aria-current="page"]):hover::before { opacity: .3; transform: none; }
+.rail a::after { content: ""; position: absolute; left: -3px; right: -6px; bottom: -6px; height: 9px; background: var(--accent);
+  -webkit-mask: var(--scribble) center / 100% 100% no-repeat; mask: var(--scribble) center / 100% 100% no-repeat;
+  clip-path: inset(0 100% 0 0); opacity: .4; transition: clip-path .4s cubic-bezier(.3,.7,.2,1); }
+.rail a:hover::after { clip-path: inset(0); }
+.rail a[aria-current="page"]::after { opacity: 1; clip-path: inset(0); animation: scribble .55s .2s cubic-bezier(.3,.7,.2,1) backwards; }
+@keyframes scribble { from { clip-path: inset(0 100% 0 0); } }
+:root { --scribble: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M2 4.4C24 2.9 61 2.3 98 3.3'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M96.5 3.9C70 5 38 6.1 8 7.6'/%3E%3C/svg%3E"); }
 
 main { width: min(560px, calc(100vw - 48px)); margin: 0 auto; padding: 79px 0 120px; position: relative; z-index: 1; transition: width .6s cubic-bezier(.2,.7,.2,1); }
 .top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 28px; }
@@ -117,14 +116,12 @@ kbd { font: inherit; }
 
 @media (max-width: 900px) {
   .rail { position: static; flex-direction: row; gap: 18px; width: min(560px, calc(100vw - 48px)); margin: 0 auto; padding-top: 28px; }
-  .rail .marker, .rail a::before { display: none; }
   #palette .keys { display: none; }
-  .rail a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
   main { padding-top: 28px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .rise > * { animation: none; opacity: 1; transform: none; }
   #water { display: none; }
-  .rail .marker { transition: none; }
+  .rail a::after { transition: none; animation: none !important; }
   #palette[open] { animation: none; }
 }
