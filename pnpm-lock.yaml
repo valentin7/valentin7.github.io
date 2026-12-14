@@ -14,6 +14,9 @@ importers:
       '@astrojs/vercel':
         specifier: ^10.0.8
         version: 10.0.8(astro@6.4.8(@vercel/functions@3.12.1)(lightningcss@1.33.0)(rollup@4.70.0)(yaml@2.9.1))(rollup@4.70.0)
+      '@fontsource-variable/rethink-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
       astro:
         specifier: ^6.4.8
         version: 6.4.8(@vercel/functions@3.12.1)(lightningcss@1.33.0)(rollup@4.70.0)(yaml@2.9.1)
@@ -238,6 +241,9 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource-variable/rethink-sans@5.3.1':
+    resolution: {integrity: sha512-LpDiLUYVVZwPa7mz0YJBKTbMPngYUwIAzjSGLZKlWJcyGq6CRff1tBAGmOAgqt3hsk3zR3E7Lg3oW6y3U9PA7g==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2195,6 +2201,8 @@ snapshots:
 
   '@esbuild/win32-x64@0.27.7':
     optional: true
+
+  '@fontsource-variable/rethink-sans@5.3.1': {}
 
   '@img/colour@1.1.0': {}
 

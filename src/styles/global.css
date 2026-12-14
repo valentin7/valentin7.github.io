@@ -1,9 +1,7 @@
-@font-face { font-family: "Cerebri"; src: url("/fonts/CerebriSans-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Cerebri"; src: url("/fonts/CerebriSans-Light.woff2") format("woff2"); font-weight: 300; font-display: swap; }
 
 :root {
-  --paper: #fbfaf7; --ink: #161514; --muted: #8b8883; --line: #e9e6df; --accent: #2456c9;
-  --ripple-hi: 255,255,255; --ripple-lo: 40,70,120;
+  --paper: #fbfaf7; --ink: #161514; --muted: #8b8883; --line: #e9e6df; --accent: #0d7897;
+  --ripple-hi: 255,255,255; --ripple-lo: 20,80,105;
   color-scheme: light;
 }
 
@@ -11,7 +9,7 @@
 html { background: var(--paper); }
 body {
   margin: 0; color: var(--ink);
-  font: 400 15px/24px "Cerebri", ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  font: 400 16px/26px "Rethink Sans Variable", ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", sans-serif;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
 ::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); }
@@ -28,13 +26,14 @@ h1, h2, h3 { font: inherit; margin: 0; }
 /* The current page is underlined by hand: two quick pen strokes, drawn in from the left.
    Hovering another item sketches a lighter one. */
 .rail a { position: relative; }
-.rail a::after { content: ""; position: absolute; left: -3px; right: -6px; bottom: -6px; height: 9px; background: var(--accent);
-  -webkit-mask: var(--scribble) center / 100% 100% no-repeat; mask: var(--scribble) center / 100% 100% no-repeat;
-  clip-path: inset(0 100% 0 0); opacity: .4; transition: clip-path .4s cubic-bezier(.3,.7,.2,1); }
-.rail a:hover::after { clip-path: inset(0); }
-.rail a[aria-current="page"]::after { opacity: 1; clip-path: inset(0); animation: scribble .55s .2s cubic-bezier(.3,.7,.2,1) backwards; }
-@keyframes scribble { from { clip-path: inset(0 100% 0 0); } }
-:root { --scribble: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M2 4.4C24 2.9 61 2.3 98 3.3'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M96.5 3.9C70 5 38 6.1 8 7.6'/%3E%3C/svg%3E"); }
+.rail a svg { position: absolute; left: -3px; bottom: -6px; width: calc(100% + 9px); height: 9px; overflow: visible; pointer-events: none;
+  fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: .4; }
+/* One pen stroke: out to the right, then back. Drawn by sliding the dash along the path. */
+.rail a svg path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .5s cubic-bezier(.45,.05,.35,1); }
+.rail a:hover svg path { stroke-dashoffset: 0; }
+.rail a[aria-current="page"] svg { opacity: 1; }
+.rail a[aria-current="page"] svg path { stroke-dashoffset: 0; animation: scribble .8s .25s cubic-bezier(.45,.05,.35,1) backwards; }
+@keyframes scribble { from { stroke-dashoffset: 1; } }
 
 main { width: min(560px, calc(100vw - 48px)); margin: 0 auto; padding: 79px 0 120px; position: relative; z-index: 1; transition: width .6s cubic-bezier(.2,.7,.2,1); }
 .top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 28px; }
@@ -53,9 +52,8 @@ main { width: min(560px, calc(100vw - 48px)); margin: 0 auto; padding: 79px 0 12
 .rise > *:nth-child(n+9) { animation-delay: .6s }
 @keyframes rise { to { opacity: 1; transform: none; } }
 
-.portrait { margin: 0 0 32px; aspect-ratio: 3 / 2; overflow: hidden; background: #000; }
-.portrait img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-
+.portrait { margin: 0 0 32px; aspect-ratio: 2 / 1; overflow: hidden; background: #000; position: relative; }
+.portrait img { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* Lists: writing and projects */
 .list { list-style: none; margin: 0; padding: 0; }
 .list li a, .list li > div { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 0; }
@@ -70,7 +68,7 @@ main { width: min(560px, calc(100vw - 48px)); margin: 0 auto; padding: 79px 0 12
 /* Posts */
 .post-head { margin-bottom: 32px; }
 .post-head h1 { font-size: 22px; line-height: 30px; letter-spacing: -.01em; }
-.prose { font-size: 16px; line-height: 27px; }
+.prose { font-size: 17px; line-height: 28px; }
 .prose p { margin-bottom: 20px; }
 .prose h2 { font-size: 17px; margin: 36px 0 10px; font-weight: 400; }
 .prose h3 { margin: 28px 0 8px; color: var(--muted); }
@@ -122,6 +120,6 @@ kbd { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .rise > * { animation: none; opacity: 1; transform: none; }
   #water { display: none; }
-  .rail a::after { transition: none; animation: none !important; }
+  .rail a svg path { transition: none; animation: none !important; }
   #palette[open] { animation: none; }
 }

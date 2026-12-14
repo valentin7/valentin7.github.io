@@ -1,4 +1,5 @@
 ---
+import "@fontsource-variable/rethink-sans";
 import "../styles/global.css";
 import { site } from "../data/site";
 
@@ -18,14 +19,15 @@ const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWi
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
-    <link rel="preload" href="/fonts/CerebriSans-Regular.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <canvas id="water" aria-hidden="true"></canvas>
     <nav class="rail" aria-label="Main">
-      {site.nav.map((item) => <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>{item.label}</a>)}
+      {site.nav.map((item) => <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>{item.label}<svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 4.6C24 3 61 2.3 97 3.2C99.6 3.3 99.4 4.1 96 4.2C70 5 38 6.1 9 7.7" /></svg></a>)}
     </nav>
     <main>
       <div class="top">
