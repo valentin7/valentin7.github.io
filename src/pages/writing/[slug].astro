@@ -22,7 +22,7 @@ const Content = post.entry ? (await render(post.entry)).Content : null;
       <p class="muted">{formatDate(post.date)} · {readingTime(post.words)}{post.draft && " · Draft, only visible to you"}</p>
     </header>
     <div class="prose">{Content ? <Content /> : <Fragment set:html={post.html} />}</div>
-    <p class="muted inline" style="margin-top:40px">Liked this? <a href={site.newsletter.url} target="_blank" rel="noopener">{site.newsletter.name}</a> comes once a week.</p>
+    <p class="muted inline" style="margin-top:40px">Liked this? <a href={site.newsletter.url} target="_blank" rel="noopener">Sign up</a> for the occasional email with ideas and links worth keeping.</p>
     <nav class="post-foot" aria-label="More writing">
       <span>{older && <a href={`/writing/${older.slug}`}>← {older.title}</a>}</span>
       <span>{newer && <a href={`/writing/${newer.slug}`}>{newer.title} →</a>}</span>

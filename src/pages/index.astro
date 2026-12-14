@@ -18,7 +18,7 @@ const latest = (await getPosts()).slice(0, 3);
     <p class="inline">I'm a co-founder of <a href="https://studio.com" target="_blank" rel="noopener">Studio</a> (formerly Monthly), where artists teach what they know.</p>
     <p class="inline">On the side I'm building <a href="https://wideanglelife.com" target="_blank" rel="noopener">Wide Angle Life</a>, an app for planning a whole life rather than a to-do list, and I still do math for fun.</p>
     <p>Before that I studied Computer Science and Applied Math at Brown. I care about creating value, designing experiences, and understanding.</p>
-    <p class="inline">I send <a href={site.newsletter.url} target="_blank" rel="noopener">{site.newsletter.name}</a>, a weekly note with the best ideas, articles, music and questions I've come across.</p>
+    <p class="inline">Every so often I email the best ideas and links I've come across. <a href={site.newsletter.url} target="_blank" rel="noopener">Sign up here</a>.</p>
     {latest.length > 0 && (
       <section style="margin-top:40px">
         <p class="muted" style="margin-bottom:4px">Latest writing</p>

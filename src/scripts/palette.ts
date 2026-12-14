@@ -23,7 +23,7 @@ export function startPalette(water: Water | null, toast: (text: string) => void)
   const fixed: Command[] = [
     ...site.nav.map((item): Command => ({ group: "Go to", label: item.label, run: () => go(item.href) })),
     { group: "Read", label: "A random post", words: "surprise shuffle", run: () => randomPost() },
-    { group: "Read", label: `Subscribe to ${site.newsletter.name}`, hint: "Newsletter", words: "email weekly", run: () => go(site.newsletter.url) },
+    { group: "Read", label: "Get the occasional email", hint: "Ideas and links", words: "newsletter subscribe sign up", run: () => go(site.newsletter.url) },
     { group: "Read", label: "RSS feed", words: "subscribe atom", run: () => go("/rss.xml") },
     ...projects.filter((p) => p.href).map((p): Command => ({ group: "Projects", label: p.name, hint: p.note, words: p.what, run: () => go(p.href!) })),
     ...site.links.map((link): Command => ({ group: "Say hello", label: link.label, words: "contact social", run: () => go(link.href) })),

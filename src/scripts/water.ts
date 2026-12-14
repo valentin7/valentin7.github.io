@@ -99,11 +99,34 @@ export function startWater(canvas: HTMLCanvasElement): Water {
   resize(); readColors();
   addEventListener("resize", resize);
 
-  let lastX = -99, lastY = -99;
+  // A moving pointer is a fingertip drawn through the water: it holds the surface down a little all
+  // along its path, which leaves one smooth wake. Rings come only from clicks.
+  const press = (x: number, y: number) => {
+    const R = 3, DEPTH = 0.16;
+    const cx = Math.round(x / CELL), cy = Math.round(y / CELL);
+    for (let j = -R; j <= R; j++) {
+      for (let i = -R; i <= R; i++) {
+        const px = cx + i, py = cy + j;
+        if (px < 1 || py < 1 || px >= w - 1 || py >= h - 1) continue;
+        const d = Math.sqrt(i * i + j * j) / R;
+        if (d >= 1) continue;
+        const to = -DEPTH * (Math.cos(d * Math.PI) + 1) * 0.5;
+        const k = py * w + px;
+        if (cur[k] > to) { cur[k] = to; prev[k] = Math.min(prev[k], to); }
+      }
+    }
+  };
+  let lastX = NaN, lastY = NaN, lastAt = 0;
   addEventListener("pointermove", (e) => {
-    if (Math.hypot(e.clientX - lastX, e.clientY - lastY) < 36) return; // a light trail, not a wake
-    lastX = e.clientX; lastY = e.clientY;
-    drop(e.clientX, e.clientY, 3, 0.1);
+    const now = performance.now();
+    const dist = Math.hypot(e.clientX - lastX, e.clientY - lastY);
+    // After a pause or a jump (the pointer left and came back) start a new stroke instead of a long line.
+    if (!(dist < 240) || now - lastAt > 120) { lastX = e.clientX; lastY = e.clientY; lastAt = now; return; }
+    if (dist < CELL) return;
+    const steps = Math.ceil(dist / CELL);
+    for (let n = 1; n <= steps; n++) press(lastX + ((e.clientX - lastX) * n) / steps, lastY + ((e.clientY - lastY) * n) / steps);
+    lastX = e.clientX; lastY = e.clientY; lastAt = now;
+    wake();
   }, { passive: true });
   addEventListener("pointerdown", (e) => drop(e.clientX, e.clientY, 6, 1), { passive: true });
 

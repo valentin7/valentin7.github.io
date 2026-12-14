@@ -9,7 +9,7 @@ export const site = {
   blogFeed: "https://wideanglelife.com/api/published/blog",
   // Post dates from Wide Angle Life are shown as the day it was here.
   timeZone: "America/New_York",
-  newsletter: { name: "Weekly Present", url: "https://valentin-perez-2.kit.com/7d5cc9f071" },
+  newsletter: { name: "Occasional emails", url: "https://valentin-perez-2.kit.com/7d5cc9f071" },
   nav: [
     { href: "/", label: "Home" },
     { href: "/writing", label: "Writing" },
