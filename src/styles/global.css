@@ -72,6 +72,27 @@ main { width: min(560px, calc(100vw - 48px)); margin: 0 auto; padding: 79px 0 12
 .list a:hover .title { color: var(--accent); }
 .section-label { margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: 14px; }
 
+/* Discipline filter bar on Projects */
+.filters { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 20px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.filters button {
+  position: relative; padding: 0; border: 0; background: none; font: inherit; font-size: 14px;
+  color: var(--muted); cursor: pointer; transition: color .2s;
+}
+.filters button:hover, .filters button[aria-pressed="true"] { color: var(--ink); }
+.filters button svg {
+  position: absolute; left: -3px; bottom: -5px; width: calc(100% + 6px); height: 8px; overflow: visible;
+  pointer-events: none; fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: .4;
+}
+.filters button svg path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .45s cubic-bezier(.45,.05,.35,1); }
+.filters button:hover svg path { stroke-dashoffset: 0; }
+.filters button[aria-pressed="true"] svg { opacity: 1; }
+.filters button[aria-pressed="true"] svg path { stroke-dashoffset: 0; }
+#projects-list li[hidden] { display: none; }
+
+/* Embedded media (e.g. Spotify) */
+.embed-wrap { margin-top: 28px; border-radius: 12px; overflow: hidden; }
+.embed-wrap iframe { display: block; border-radius: 12px; }
+
 /* About facts */
 .facts { margin: 12px 0 0; padding-left: 20px; }
 .facts li { margin-bottom: 14px; padding-left: 4px; }

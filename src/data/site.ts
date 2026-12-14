@@ -31,13 +31,15 @@ export const site = {
   ],
 };
 
+export type ProjectArea = "Building" | "AI" | "Fitness" | "Music" | "Math" | "Learning" | "Art";
+
 export type Project = {
   name: string;
   what: string;
   note?: string;
   href?: string;
+  area: ProjectArea;
   status: "active" | "building" | "past";
-  group: "building" | "experiments";
 };
 
 export const projects: Project[] = [
@@ -46,47 +48,62 @@ export const projects: Project[] = [
     note: "Co-founder",
     what: "The Self-Actualization Company. Software tools and AI-powered experiences with world-class creators.",
     href: "https://studio.com",
+    area: "Building",
     status: "active",
-    group: "building",
   },
   {
     name: "Wide Angle Life",
     note: "Maker",
     what: "A local-first app for planning your whole life.",
     href: "https://wideanglelife.com",
+    area: "Building",
     status: "building",
-    group: "building",
+  },
+  {
+    name: "Building with AI",
+    note: "Experiments",
+    what: "Exploring how much more one person can create now that AI can augment creativity and turn ideas into real software so quickly.",
+    area: "AI",
+    status: "active",
   },
   {
     name: "Guinness World Records",
-    note: "Challenge",
+    note: "Chin-ups",
     what: "Most consecutive L-sit chin-ups (31) and 59 chin-ups in a minute, trained with 20-minute daily workouts.",
     href: "/records",
+    area: "Fitness",
     status: "active",
-    group: "experiments",
   },
   {
-    name: "Theodorus frequencies",
-    note: "Math x AI",
-    what: "Proved exact limiting frequencies for OEIS A172164 on the spiral of Theodorus with a Lean proof, built on a plane with AI agents.",
-    href: "https://github.com/valentin7/theodorus-frequencies",
-    status: "past",
-    group: "experiments",
-  },
-  {
-    name: "Re Human",
-    note: "Challenge",
-    what: "200+ days learning across 15 different skills every week and blogging publicly every single day.",
-    href: "https://medium.com/renaissance-human-lifestyle",
-    status: "past",
-    group: "experiments",
+    name: "Chasing a 4:30 mile",
+    note: "PR: 4:53",
+    what: "Inspired by the 4-minute mile story and how much of our ceiling is mental. Working from 4:53 toward 4:30.",
+    href: "/mile",
+    area: "Fitness",
+    status: "building",
   },
   {
     name: "valpe",
-    note: "Music",
-    what: "Songs I sit down to make every 3-4 months beyond improvising on the piano. Hit ~1M streams in year one on Spotify.",
-    href: "https://open.spotify.com/artist/2X1ECYYh8O4eEaMrvLtdB4?si=9q0xE7c-TgOokVZ7Lg6q0w",
+    note: "Spotify",
+    what: "Piano, songwriting, and producing every 3-4 months. Hit ~1M streams in year one on Spotify.",
+    href: "/music",
+    area: "Music",
     status: "active",
-    group: "experiments",
+  },
+  {
+    name: "Theodorus frequencies",
+    note: "Lean proof",
+    what: "Fun experiment on a flight with AI agents. Lean proof of exact limiting frequencies for OEIS A172164 on the spiral of Theodorus.",
+    href: "https://github.com/valentin7/theodorus-frequencies",
+    area: "Math",
+    status: "past",
+  },
+  {
+    name: "Re Human",
+    note: "200+ days",
+    what: "200+ days learning across 15 different skills every week and blogging publicly every single day.",
+    href: "https://medium.com/renaissance-human-lifestyle",
+    area: "Learning",
+    status: "past",
   },
 ];

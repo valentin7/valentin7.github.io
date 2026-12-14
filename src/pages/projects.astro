@@ -1,41 +1,61 @@
 ---
 import Base from "../layouts/Base.astro";
-import { projects } from "../data/site";
+import { projects, type ProjectArea } from "../data/site";
 
-const building = projects.filter((p) => p.group === "building");
-const experiments = projects.filter((p) => p.group === "experiments");
+const areas = Array.from(new Set(projects.map((p) => p.area))) as ProjectArea[];
 const isExternal = (href?: string) => Boolean(href?.startsWith("http"));
 ---
 <Base title="Projects" heading="Projects">
   <div class="rise">
-    <section>
-      <p class="muted section-label">Building</p>
-      <ul class="list">
-        {building.map((p) => (
-          <li><a href={p.href} target={isExternal(p.href) ? "_blank" : undefined} rel={isExternal(p.href) ? "noopener" : undefined}>
-            <span>
-              <span class="title">{p.name}</span>{p.note && <span class="sub"> · {p.note}</span>}
-              <br /><span class="sub">{p.what}</span>
-            </span>
-            <span class={`tag ${p.status}`}>{p.status}</span>
-          </a></li>
-        ))}
-      </ul>
-    </section>
+    <nav class="filters" aria-label="Filter by discipline">
+      <button type="button" data-area="all" aria-pressed="true">
+        All
+        <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 4.6C24 3 61 2.3 97 3.2C99.6 3.3 99.4 4.1 96 4.2C70 5 38 6.1 9 7.7" /></svg>
+      </button>
+      {areas.map((area) => (
+        <button type="button" data-area={area} aria-pressed="false">
+          {area}
+          <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 4.6C24 3 61 2.3 97 3.2C99.6 3.3 99.4 4.1 96 4.2C70 5 38 6.1 9 7.7" /></svg>
+        </button>
+      ))}
+    </nav>
 
-    <section style="margin-top:36px">
-      <p class="muted section-label">Experiments, challenges &amp; creative</p>
-      <ul class="list">
-        {experiments.map((p) => (
-          <li><a href={p.href} target={isExternal(p.href) ? "_blank" : undefined} rel={isExternal(p.href) ? "noopener" : undefined}>
-            <span>
-              <span class="title">{p.name}</span>{p.note && <span class="sub"> · {p.note}</span>}
-              <br /><span class="sub">{p.what}</span>
-            </span>
-            <span class={`tag ${p.status}`}>{p.status}</span>
-          </a></li>
-        ))}
-      </ul>
-    </section>
+    <ul class="list" id="projects-list">
+      {projects.map((p) => (
+        <li data-area={p.area}>
+          {p.href ? (
+            <a href={p.href} target={isExternal(p.href) ? "_blank" : undefined} rel={isExternal(p.href) ? "noopener" : undefined}>
+              <span>
+                <span class="title">{p.name}</span>{p.note && <span class="sub"> · {p.note}</span>}
+                <br /><span class="sub">{p.what}</span>
+              </span>
+              <span class={`tag area ${p.status === "past" ? "past" : "active"}`}>{p.area}</span>
+            </a>
+          ) : (
+            <div>
+              <span>
+                <span class="title">{p.name}</span>{p.note && <span class="sub"> · {p.note}</span>}
+                <br /><span class="sub">{p.what}</span>
+              </span>
+              <span class={`tag area ${p.status === "past" ? "past" : "active"}`}>{p.area}</span>
+            </div>
+          )}
+        </li>
+      ))}
+    </ul>
   </div>
 </Base>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>(".filters button");
+  const rows = document.querySelectorAll<HTMLLIElement>("#projects-list li");
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.area || "all";
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      rows.forEach((li) => {
+        li.hidden = target !== "all" && li.dataset.area !== target;
+      });
+    });
+  });
+</script>
