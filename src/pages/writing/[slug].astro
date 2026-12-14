@@ -1,7 +1,7 @@
 ---
 import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
-import { site } from "../../data/site";
+import Subscribe from "../../components/Subscribe.astro";
 import { cacheBriefly, getPosts, formatDate, readingTime } from "../../data/posts";
 
 export const prerender = false;
@@ -17,15 +17,21 @@ const Content = post.entry ? (await render(post.entry)).Content : null;
 ---
 <Base title={post.title} description={post.summary} heading="Writing">
   <article class="rise">
-    <header class="post-head">
-      <h1>{post.title}</h1>
-      <p class="muted">{formatDate(post.date)} · {readingTime(post.words)}{post.draft && " · Draft, only visible to you"}</p>
-    </header>
-    <div class="prose">{Content ? <Content /> : <Fragment set:html={post.html} />}</div>
-    <p class="muted inline" style="margin-top:40px">Liked this? <a href={site.newsletter.url} target="_blank" rel="noopener">Sign up</a> for the occasional email with ideas and links worth keeping.</p>
-    <nav class="post-foot" aria-label="More writing">
-      <span>{older && <a href={`/writing/${older.slug}`}>← {older.title}</a>}</span>
-      <span>{newer && <a href={`/writing/${newer.slug}`}>{newer.title} →</a>}</span>
-    </nav>
+    <div class="reading-zone">
+      <header class="post-head">
+        <h1>{post.title}</h1>
+        <p class="muted">{formatDate(post.date)} · {readingTime(post.words)}{post.draft && " · Draft, only visible to you"}</p>
+      </header>
+      <div class="prose">{Content ? <Content /> : <Fragment set:html={post.html} />}</div>
+    </div>
+    <div class="post-after">
+      <section style="margin-top:40px">
+        <Subscribe prompt="Liked this? Join for the occasional email with ideas and links worth keeping." />
+      </section>
+      <nav class="post-foot" aria-label="More writing">
+        <span>{older && <a href={`/writing/${older.slug}`}>← {older.title}</a>}</span>
+        <span>{newer && <a href={`/writing/${newer.slug}`}>{newer.title} →</a>}</span>
+      </nav>
+    </div>
   </article>
 </Base>

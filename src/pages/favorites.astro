@@ -1,15 +1,15 @@
 ---
 import Base from "../layouts/Base.astro";
-import { site } from "../data/site";
+import Subscribe from "../components/Subscribe.astro";
+
 const items = [
   { name: "Lists of favorites", what: "Books, films, music, places, ideas.", href: "https://www.notion.so/valentinperez/Favorites-Lists-ad3c564d808f4ef68bdd7e525c424334" },
-  { name: site.newsletter.name, what: "The best ideas and links I find, sent very rarely.", href: site.newsletter.url },
 ];
 ---
 <Base title="Favorites" heading="Favorites">
   <div class="rise">
-    <p>I love it when people share their lists of favorites: a short, cared-for list of great things tells you more than any ranking. So here are some of mine.</p>
-    <p class="muted">The emails are the same idea by mail. I haven't sent one in a while, but they'll be back.</p>
+    <p>I love it when people share curated lists of things. So here are some of mine.</p>
+    
     <ul class="list" style="margin-top:24px">
       {items.map((item) => (
         <li><a href={item.href} target="_blank" rel="noopener">
@@ -18,5 +18,10 @@ const items = [
         </a></li>
       ))}
     </ul>
+    
+    <section style="margin-top:44px">
+      <p style="margin-bottom:8px">The emails are the same idea by mail, sent pretty rarely.</p>
+      <Subscribe prompt="" />
+    </section>
   </div>
 </Base>

@@ -1,8 +1,8 @@
 ---
 import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
+import Subscribe from "../components/Subscribe.astro";
 import portrait from "../assets/portrait-main.jpg";
-import { site } from "../data/site";
 import { cacheBriefly, getPosts, formatDate } from "../data/posts";
 
 export const prerender = false;
@@ -14,14 +14,23 @@ const latest = (await getPosts()).slice(0, 3);
     <figure class="portrait">
       <Image src={portrait} alt="Valentin Perez" widths={[560, 1120, 1720]} sizes="(max-width: 608px) 100vw, 560px" loading="eager" />
     </figure>
-    <!-- DRAFT COPY: rewrite in your own words -->
-    <p class="inline">I'm a co-founder of <a href="https://studio.com" target="_blank" rel="noopener">Studio</a> (formerly Monthly), where artists teach what they know.</p>
-    <p class="inline">On the side I'm building <a href="https://wideanglelife.com" target="_blank" rel="noopener">Wide Angle Life</a>, an app for planning a whole life rather than a to-do list, and I still do math for fun.</p>
-    <p>Before that I studied Computer Science and Applied Math at Brown. I care about creating value, designing experiences, and understanding.</p>
-    <p class="inline">Every so often I email the best ideas and links I've come across. <a href={site.newsletter.url} target="_blank" rel="noopener">Sign up here</a>.</p>
+    <p class="inline">
+      I'm a co-founder of <a href="https://studio.com" target="_blank" rel="noopener">Studio.com</a>, and on the side I'm building <a href="https://wideanglelife.com" target="_blank" rel="noopener">Wide Angle Life</a>. More about me (plus 9 random facts) on <a href="/about">About</a>.
+    </p>
+    <p>
+      I like thinking about how people get outlier outcomes, how better mental models make hard problems simple, and how small daily constraints compound over years.
+    </p>
+    <p class="inline">
+      Outside of work, I'm usually collecting breakthrough ideas and favorite questions, listening to books at 3-4x speed, improvising on the piano, chasing <a href="/records">chin-up records</a> and a faster mile, or hosting small dinners to trade ideas. Always up for book recs. <a href="mailto:valpe70@gmail.com">Say hi</a>.
+    </p>
+
+    <section style="margin-top:32px">
+      <Subscribe />
+    </section>
+
     {latest.length > 0 && (
       <section style="margin-top:40px">
-        <p class="muted" style="margin-bottom:4px">Latest writing</p>
+        <p class="muted section-label">Latest writing</p>
         <ul class="list">
           {latest.map((post) => (
             <li><a href={`/writing/${post.slug}`}>

@@ -1,17 +1,41 @@
 ---
 import Base from "../layouts/Base.astro";
 import { projects } from "../data/site";
+
+const building = projects.filter((p) => p.group === "building");
+const experiments = projects.filter((p) => p.group === "experiments");
+const isExternal = (href?: string) => Boolean(href?.startsWith("http"));
 ---
 <Base title="Projects" heading="Projects">
-  <ul class="list rise">
-    {projects.map((p) => (
-      <li><a href={p.href} target="_blank" rel="noopener">
-        <span>
-          <span class="title">{p.name}</span>{p.note && <span class="sub"> · {p.note}</span>}
-          <br /><span class="sub">{p.what}</span>
-        </span>
-        <span class={`tag ${p.status}`}>{p.status}</span>
-      </a></li>
-    ))}
-  </ul>
+  <div class="rise">
+    <section>
+      <p class="muted section-label">Building</p>
+      <ul class="list">
+        {building.map((p) => (
+          <li><a href={p.href} target={isExternal(p.href) ? "_blank" : undefined} rel={isExternal(p.href) ? "noopener" : undefined}>
+            <span>
+              <span class="title">{p.name}</span>{p.note && <span class="sub"> · {p.note}</span>}
+              <br /><span class="sub">{p.what}</span>
+            </span>
+            <span class={`tag ${p.status}`}>{p.status}</span>
+          </a></li>
+        ))}
+      </ul>
+    </section>
+
+    <section style="margin-top:36px">
+      <p class="muted section-label">Experiments, challenges &amp; creative</p>
+      <ul class="list">
+        {experiments.map((p) => (
+          <li><a href={p.href} target={isExternal(p.href) ? "_blank" : undefined} rel={isExternal(p.href) ? "noopener" : undefined}>
+            <span>
+              <span class="title">{p.name}</span>{p.note && <span class="sub"> · {p.note}</span>}
+              <br /><span class="sub">{p.what}</span>
+            </span>
+            <span class={`tag ${p.status}`}>{p.status}</span>
+          </a></li>
+        ))}
+      </ul>
+    </section>
+  </div>
 </Base>

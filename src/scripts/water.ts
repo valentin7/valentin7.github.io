@@ -249,6 +249,7 @@ export function startWater(canvas: HTMLCanvasElement): Water {
   };
   let lastX = NaN, lastY = NaN, lastAt = 0;
   addEventListener("pointermove", (e) => {
+    if (document.body.classList.contains("reading-focus")) { lastX = NaN; lastY = NaN; return; }
     const now = performance.now();
     const dist = Math.hypot(e.clientX - lastX, e.clientY - lastY);
     // After a pause or a jump (the pointer left and came back) start a new stroke instead of a long line.
@@ -259,7 +260,10 @@ export function startWater(canvas: HTMLCanvasElement): Water {
     lastX = e.clientX; lastY = e.clientY; lastAt = now;
     wake();
   }, { passive: true });
-  addEventListener("pointerdown", (e) => drop(e.clientX, e.clientY), { passive: true });
+  addEventListener("pointerdown", (e) => {
+    if (document.body.classList.contains("reading-focus")) return;
+    drop(e.clientX, e.clientY);
+  }, { passive: true });
 
   return {
     drop,

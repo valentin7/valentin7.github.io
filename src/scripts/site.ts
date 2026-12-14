@@ -15,3 +15,16 @@ function toast(text: string) {
 }
 
 startPalette(water, toast);
+
+// On writing posts, fade out surrounding chrome and water while the mouse rests over the reading zone.
+const readingZone = document.querySelector<HTMLElement>(".reading-zone");
+if (readingZone) {
+  const setFocus = (on: boolean) => document.body.classList.toggle("reading-focus", on);
+  document.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const el = e.target as Element | null;
+    setFocus(Boolean(el?.closest(".reading-zone")));
+  }, { passive: true });
+  document.addEventListener("pointerleave", () => setFocus(false));
+  window.addEventListener("blur", () => setFocus(false));
+}

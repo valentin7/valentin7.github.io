@@ -9,9 +9,14 @@ export const site = {
   blogFeed: "https://wideanglelife.com/api/published/blog",
   // Post dates from Wide Angle Life are shown as the day it was here.
   timeZone: "America/New_York",
-  newsletter: { name: "Occasional emails", url: "https://valentin-perez-2.kit.com/7d5cc9f071" },
+  newsletter: {
+    name: "Occasional emails",
+    url: "https://valentin-perez-2.kit.com/7d5cc9f071",
+    action: "https://app.kit.com/forms/9998254/subscriptions",
+  },
   nav: [
     { href: "/", label: "Home" },
+    { href: "/about", label: "About" },
     { href: "/writing", label: "Writing" },
     { href: "/projects", label: "Projects" },
     { href: "/favorites", label: "Favorites" },
@@ -26,14 +31,62 @@ export const site = {
   ],
 };
 
-export type Project = { name: string; what: string; note?: string; href?: string; status: "active" | "building" | "past" };
+export type Project = {
+  name: string;
+  what: string;
+  note?: string;
+  href?: string;
+  status: "active" | "building" | "past";
+  group: "building" | "experiments";
+};
 
-// DRAFT COPY: check every line before this goes live.
 export const projects: Project[] = [
-  { name: "Studio", note: "Co-founder", what: "Online classes taught by artists. Formerly Monthly.", href: "https://studio.com", status: "active" },
-  { name: "Wide Angle Life", note: "Maker", what: "A local-first app for planning a whole life, not just a to-do list.", href: "https://wideanglelife.com", status: "building" },
-  { name: "Theodorus frequencies", note: "Math", what: "Exact limiting frequencies for OEIS A172164 on the spiral of Theodorus, with a Lean proof.", href: "https://github.com/valentin7/theodorus-frequencies", status: "active" },
-  { name: "Renaissance Human", note: "Writing", what: "A publication on living widely.", href: "https://medium.com/renaissance-human-lifestyle", status: "past" },
-  { name: "Daydream", note: "iOS", what: "Turns any text into audio you can listen to anywhere.", href: "https://github.com/valentin7/Daydream", status: "past" },
-  { name: "Piano Hero", note: "Brown CS032", what: "Like Guitar Hero, but with your keyboard.", href: "https://github.com/valentin7/pianoHero", status: "past" },
+  {
+    name: "Studio",
+    note: "Co-founder",
+    what: "The Self-Actualization Company. Software tools and AI-powered experiences with world-class creators.",
+    href: "https://studio.com",
+    status: "active",
+    group: "building",
+  },
+  {
+    name: "Wide Angle Life",
+    note: "Maker",
+    what: "A local-first app for planning your whole life.",
+    href: "https://wideanglelife.com",
+    status: "building",
+    group: "building",
+  },
+  {
+    name: "Guinness World Records",
+    note: "Challenge",
+    what: "Most consecutive L-sit chin-ups (31) and 59 chin-ups in a minute, trained with 20-minute daily workouts.",
+    href: "/records",
+    status: "active",
+    group: "experiments",
+  },
+  {
+    name: "Theodorus frequencies",
+    note: "Math x AI",
+    what: "Proved exact limiting frequencies for OEIS A172164 on the spiral of Theodorus with a Lean proof, built on a plane with AI agents.",
+    href: "https://github.com/valentin7/theodorus-frequencies",
+    status: "past",
+    group: "experiments",
+  },
+  {
+    name: "Re Human",
+    note: "Challenge",
+    what: "200+ days learning across 15 different skills every week and blogging publicly every single day.",
+    href: "https://medium.com/renaissance-human-lifestyle",
+    status: "past",
+    group: "experiments",
+  },
+  {
+    name: "valpe",
+    note: "Music",
+    what: "Songs I sit down to make every 3-4 months beyond improvising on the piano. Hit ~1M streams in year one on Spotify.",
+    href: "https://open.spotify.com/artist/2X1ECYYh8O4eEaMrvLtdB4?si=9q0xE7c-TgOokVZ7Lg6q0w",
+    status: "active",
+    group: "experiments",
+  },
 ];

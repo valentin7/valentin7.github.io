@@ -1,0 +1,92 @@
+---
+import { site } from "../data/site";
+
+interface Props {
+  prompt?: string;
+}
+
+const { prompt = "Every so often I send the best ideas, questions, and links I've come across." } = Astro.props;
+---
+<div class="subscribe" data-subscribe>
+  {prompt && <p class="muted subscribe-prompt">{prompt}</p>}
+  <form
+    class="subscribe-form"
+    action={site.newsletter.action}
+    method="post"
+    target="_blank"
+    data-fallback={site.newsletter.url}
+  >
+    <label class="subscribe-field">
+      <span class="sr-only">Email address</span>
+      <input
+        type="email"
+        name="email_address"
+        placeholder="your@email.com"
+        autocomplete="email"
+        required
+      />
+      <svg class="crayon-line" viewBox="0 0 240 12" preserveAspectRatio="none" aria-hidden="true">
+        <path
+          pathLength="1"
+          vector-effect="non-scaling-stroke"
+          d="M2 5.4C52 3.1 146 2.5 236 3.8C239 3.9 238.5 5 233 5.2C164 6.5 82 7.4 11 8.8"
+        />
+      </svg>
+    </label>
+    <button type="submit" class="subscribe-btn">
+      <span>Join</span>
+      <span class="arrow" aria-hidden="true">→</span>
+      <svg class="crayon-line" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+        <path
+          pathLength="1"
+          vector-effect="non-scaling-stroke"
+          d="M2 4.6C24 3 61 2.3 97 3.2C99.6 3.3 99.4 4.1 96 4.2C70 5 38 6.1 9 7.7"
+        />
+      </svg>
+    </button>
+  </form>
+  <p class="subscribe-status muted inline" role="status" aria-live="polite"></p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-subscribe]").forEach((root) => {
+    const form = root.querySelector<HTMLFormElement>("form");
+    const input = root.querySelector<HTMLInputElement>('input[type="email"]');
+    const button = root.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const status = root.querySelector<HTMLElement>(".subscribe-status");
+    if (!form || !input || !button || !status) return;
+
+    const label = button.querySelector("span");
+    const fallbackUrl = form.dataset.fallback || "";
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!input.reportValidity()) return;
+
+      button.disabled = true;
+      if (label) label.textContent = "Joining…";
+      status.textContent = "";
+      root.classList.remove("is-done", "is-error");
+
+      try {
+        const res = await fetch(form.action, {
+          method: "POST",
+          body: new FormData(form),
+          headers: { Accept: "application/json" },
+        });
+        if (!res.ok) throw new Error(`Status ${res.status}`);
+        input.value = "";
+        root.classList.add("is-done");
+        status.textContent = "You're in. Check your inbox to confirm.";
+      } catch {
+        root.classList.add("is-error");
+        status.innerHTML = fallbackUrl
+          ? `Couldn't submit right here. <a href="${fallbackUrl}" target="_blank" rel="noopener">Sign up directly here</a>.`
+          : "Something went wrong. Please try again.";
+      } finally {
+        button.disabled = false;
+        if (label) label.textContent = "Join";
+      }
+    });
+  });
+</script>
