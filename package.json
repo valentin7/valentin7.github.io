@@ -1,0 +1,18 @@
+{
+  "name": "valentinperez.com",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "new": "node scripts/new-post.mjs"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/vercel": "^10.0.8",
+    "astro": "^6.4.8",
+    "marked": "^18.4.0",
+    "sharp": "^0.35.6"
+  }
+}

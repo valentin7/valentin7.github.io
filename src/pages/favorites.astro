@@ -1,0 +1,21 @@
+---
+import Base from "../layouts/Base.astro";
+import { site } from "../data/site";
+const items = [
+  { name: "Lists of favorites", what: "Books, films, music, places, ideas.", href: "https://www.notion.so/valentinperez/Favorites-Lists-ad3c564d808f4ef68bdd7e525c424334" },
+  { name: site.newsletter.name, what: "My favorite finds of the week, by email.", href: site.newsletter.url },
+  { name: "Reading", what: "What I've read and what's next, on Goodreads.", href: "https://www.goodreads.com/user/show/76721174-valentin" },
+  { name: "Older thoughts", what: "Essays on Medium.", href: "https://medium.com/@valentin.p" },
+  { name: "This site in 2018", what: "The one before this one.", href: "/2018" },
+];
+---
+<Base title="Favorites" heading="Favorites">
+  <ul class="list rise">
+    {items.map((item) => (
+      <li><a href={item.href} target={item.href.startsWith("http") ? "_blank" : undefined} rel="noopener">
+        <span><span class="title">{item.name}</span><br /><span class="sub">{item.what}</span></span>
+        <span class="arrow">→</span>
+      </a></li>
+    ))}
+  </ul>
+</Base>

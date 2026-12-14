@@ -1,0 +1,22 @@
+---
+import Base from "../../layouts/Base.astro";
+import { cacheBriefly, getPosts, formatDate } from "../../data/posts";
+
+export const prerender = false;
+cacheBriefly(Astro.response);
+const posts = await getPosts();
+---
+<Base title="Writing" heading="Writing">
+  <ul class="list rise">
+    {posts.map((post) => (
+      <li><a href={`/writing/${post.slug}`}>
+        <span>
+          <span class="title">{post.title}</span>
+          {post.draft && <span class="tag">Draft</span>}
+          <br /><span class="sub">{formatDate(post.date)}</span>
+        </span>
+        <span class="arrow">→</span>
+      </a></li>
+    ))}
+  </ul>
+</Base>

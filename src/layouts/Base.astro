@@ -1,0 +1,67 @@
+---
+import "../styles/global.css";
+import { site } from "../data/site";
+
+interface Props { title?: string; description?: string; heading?: string }
+const { title, description = site.description, heading } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const fullTitle = title ? `${title} · ${site.name}` : site.name;
+const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+const at = site.nav.findIndex((item) => isCurrent(item.href));
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
+    <link rel="preload" href="/fonts/CerebriSans-Regular.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <canvas id="water" aria-hidden="true"></canvas>
+    <nav class="rail" aria-label="Main" style={`--at:${at};--count:${site.nav.length}`}>
+      {at >= 0 && <span class="marker" aria-hidden="true"></span>}
+      {site.nav.map((item) => <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>{item.label}</a>)}
+    </nav>
+    <script is:inline>
+      // Start the bar where it was on the last page, then let it slide to this one.
+      (function () {
+        var rail = document.querySelector(".rail"), to = rail.style.getPropertyValue("--at"), from = null;
+        try { from = sessionStorage.getItem("at"); sessionStorage.setItem("at", to); } catch (e) {}
+        if (from === null || from === to || +from < 0 || +to < 0) return;
+        rail.dataset.dir = +to > +from ? "down" : "up";
+        rail.classList.add("still");
+        rail.style.setProperty("--at", from);
+        requestAnimationFrame(function () { requestAnimationFrame(function () {
+          rail.classList.remove("still");
+          rail.style.setProperty("--at", to);
+        }); });
+      })();
+    </script>
+    <main>
+      <div class="top">
+        {heading ? <h1>{heading}</h1> : <h1 id="name">{site.name}</h1>}
+        <a class="handle" href={site.handleUrl} target="_blank" rel="noopener">{site.handle}</a>
+      </div>
+      <slot />
+      <footer>
+        {site.links.map((link) => <a href={link.href} target={link.href.startsWith("http") ? "_blank" : undefined} rel="noopener">{link.label}</a>)}
+        <a href="/rss.xml">RSS</a>
+      </footer>
+    </main>
+    <div id="toast" role="status"></div>
+    <button class="k-hint" type="button" aria-label="Open the command panel"><kbd>⌘</kbd><kbd>K</kbd></button>
+    <dialog id="palette" aria-label="Command panel">
+      <input type="text" placeholder="Go somewhere, find a post, do something" aria-label="Command" autocomplete="off" spellcheck="false" />
+      <ul role="listbox"></ul>
+      <p class="keys"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> choose</span><span><kbd>esc</kbd> close</span></p>
+    </dialog>
+    <script>import "../scripts/site";</script>
+  </body>
+</html>

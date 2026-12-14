@@ -1,0 +1,31 @@
+---
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import { site } from "../../data/site";
+import { cacheBriefly, getPosts, formatDate, readingTime } from "../../data/posts";
+
+export const prerender = false;
+
+const posts = await getPosts();
+const index = posts.findIndex((p) => p.slug === Astro.params.slug);
+const post = posts[index];
+if (!post) return new Response("Not found", { status: 404 });
+cacheBriefly(Astro.response);
+const newer = posts[index - 1];
+const older = posts[index + 1];
+const Content = post.entry ? (await render(post.entry)).Content : null;
+---
+<Base title={post.title} description={post.summary} heading="Writing">
+  <article class="rise">
+    <header class="post-head">
+      <h1>{post.title}</h1>
+      <p class="muted">{formatDate(post.date)} · {readingTime(post.words)}{post.draft && " · Draft, only visible to you"}</p>
+    </header>
+    <div class="prose">{Content ? <Content /> : <Fragment set:html={post.html} />}</div>
+    <p class="muted inline" style="margin-top:40px">Liked this? <a href={site.newsletter.url} target="_blank" rel="noopener">{site.newsletter.name}</a> comes once a week.</p>
+    <nav class="post-foot" aria-label="More writing">
+      <span>{older && <a href={`/writing/${older.slug}`}>← {older.title}</a>}</span>
+      <span>{newer && <a href={`/writing/${newer.slug}`}>{newer.title} →</a>}</span>
+    </nav>
+  </article>
+</Base>
