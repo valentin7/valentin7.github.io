@@ -1,5 +1,10 @@
 ---
+import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
+import nycBar1 from "../assets/records/nyc-bar-certificate.jpg";
+import nycBar2 from "../assets/records/nyc-bar-certificate-2.jpg";
+import gwrCard from "../assets/records/gwr-listing-card.png";
+import gwrPage from "../assets/records/gwr-page-screenshot.png";
 ---
 <Base
   title="Guinness World Records"
@@ -38,6 +43,58 @@ import Base from "../layouts/Base.astro";
           </div>
         </li>
       </ul>
+    </section>
+
+    <section style="margin-top:36px">
+      <p class="muted section-label">From the L-sit chin-ups record</p>
+      <div class="record-gallery">
+        <div class="record-pair">
+          <figure class="record-shot">
+            <button type="button" class="shot-btn" data-lightbox-src={nycBar1.src} data-lightbox-alt="Valentin Perez holding his Guinness World Records certificate at the NYC pull-up bars">
+              <Image
+                src={nycBar1}
+                alt="Valentin Perez holding his Guinness World Records certificate at the NYC pull-up bars"
+                widths={[400, 800]}
+                sizes="(max-width: 608px) 50vw, 275px"
+              />
+            </button>
+          </figure>
+          <figure class="record-shot">
+            <button type="button" class="shot-btn" data-lightbox-src={nycBar2.src} data-lightbox-alt="Valentin Perez with his Guinness World Records certificate at the NYC pull-up bars">
+              <Image
+                src={nycBar2}
+                alt="Valentin Perez with his Guinness World Records certificate at the NYC pull-up bars"
+                widths={[400, 800]}
+                sizes="(max-width: 608px) 50vw, 275px"
+              />
+            </button>
+          </figure>
+        </div>
+        <p class="muted shot-caption">With the certificate at the pull-up bars in NYC (October 20, 2024).</p>
+
+        <figure class="record-shot framed">
+          <button type="button" class="shot-btn" data-lightbox-src={gwrCard.src} data-lightbox-alt="Official Guinness World Records entry for 31 consecutive L-sit chin-ups">
+            <Image
+              src={gwrCard}
+              alt="Official Guinness World Records entry for 31 consecutive L-sit chin-ups"
+              widths={[560, 1120]}
+              sizes="(max-width: 608px) 100vw, 560px"
+            />
+          </button>
+        </figure>
+
+        <figure class="record-shot framed">
+          <button type="button" class="shot-btn" data-lightbox-src={gwrPage.src} data-lightbox-alt="Guinness World Records website listing for most consecutive L-sit chin-ups">
+            <Image
+              src={gwrPage}
+              alt="Guinness World Records website listing for most consecutive L-sit chin-ups"
+              widths={[560, 1120]}
+              sizes="(max-width: 608px) 100vw, 560px"
+            />
+          </button>
+        </figure>
+        <p class="muted shot-caption">Official Guinness World Records listing (click any photo to enlarge).</p>
+      </div>
     </section>
 
     <section style="margin-top:36px">
@@ -90,4 +147,23 @@ import Base from "../layouts/Base.astro";
       <a href="/projects">← Back to projects</a> · <a href="/about">More about me</a>
     </p>
   </div>
+
+  <dialog id="lightbox" class="lightbox" aria-label="Full-size photo">
+    <img src="" alt="" />
+  </dialog>
 </Base>
+
+<script>
+  const lightbox = document.getElementById("lightbox") as HTMLDialogElement | null;
+  const lightboxImg = lightbox?.querySelector("img");
+  if (lightbox && lightboxImg) {
+    document.querySelectorAll<HTMLButtonElement>(".shot-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        lightboxImg.src = btn.dataset.lightboxSrc || "";
+        lightboxImg.alt = btn.dataset.lightboxAlt || "";
+        lightbox.showModal();
+      });
+    });
+    lightbox.addEventListener("click", () => lightbox.close());
+  }
+</script>
