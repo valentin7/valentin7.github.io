@@ -49,44 +49,48 @@ const { prompt = "Every so often I send the best ideas, questions, and links I'v
 </div>
 
 <script>
-  document.querySelectorAll<HTMLElement>("[data-subscribe]").forEach((root) => {
-    const form = root.querySelector<HTMLFormElement>("form");
-    const input = root.querySelector<HTMLInputElement>('input[type="email"]');
-    const button = root.querySelector<HTMLButtonElement>('button[type="submit"]');
-    const status = root.querySelector<HTMLElement>(".subscribe-status");
-    if (!form || !input || !button || !status) return;
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLElement>("[data-subscribe]").forEach((root) => {
+      if (root.dataset.bound) return;
+      root.dataset.bound = "1";
+      const form = root.querySelector<HTMLFormElement>("form");
+      const input = root.querySelector<HTMLInputElement>('input[type="email"]');
+      const button = root.querySelector<HTMLButtonElement>('button[type="submit"]');
+      const status = root.querySelector<HTMLElement>(".subscribe-status");
+      if (!form || !input || !button || !status) return;
 
-    const label = button.querySelector("span");
-    const fallbackUrl = form.dataset.fallback || "";
+      const label = button.querySelector("span");
+      const fallbackUrl = form.dataset.fallback || "";
 
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!input.reportValidity()) return;
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!input.reportValidity()) return;
 
-      button.disabled = true;
-      if (label) label.textContent = "Joining…";
-      status.textContent = "";
-      root.classList.remove("is-done", "is-error");
+        button.disabled = true;
+        if (label) label.textContent = "Joining…";
+        status.textContent = "";
+        root.classList.remove("is-done", "is-error");
 
-      try {
-        const res = await fetch(form.action, {
-          method: "POST",
-          body: new FormData(form),
-          headers: { Accept: "application/json" },
-        });
-        if (!res.ok) throw new Error(`Status ${res.status}`);
-        input.value = "";
-        root.classList.add("is-done");
-        status.textContent = "You're in. Check your inbox to confirm.";
-      } catch {
-        root.classList.add("is-error");
-        status.innerHTML = fallbackUrl
-          ? `Couldn't submit right here. <a href="${fallbackUrl}" target="_blank" rel="noopener">Sign up directly here</a>.`
-          : "Something went wrong. Please try again.";
-      } finally {
-        button.disabled = false;
-        if (label) label.textContent = "Join";
-      }
+        try {
+          const res = await fetch(form.action, {
+            method: "POST",
+            body: new FormData(form),
+            headers: { Accept: "application/json" },
+          });
+          if (!res.ok) throw new Error(`Status ${res.status}`);
+          input.value = "";
+          root.classList.add("is-done");
+          status.textContent = "You're in. Check your inbox to confirm.";
+        } catch {
+          root.classList.add("is-error");
+          status.innerHTML = fallbackUrl
+            ? `Couldn't submit right here. <a href="${fallbackUrl}" target="_blank" rel="noopener">Sign up directly here</a>.`
+            : "Something went wrong. Please try again.";
+        } finally {
+          button.disabled = false;
+          if (label) label.textContent = "Join";
+        }
+      });
     });
   });
 </script>

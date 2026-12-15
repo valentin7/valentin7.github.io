@@ -19,8 +19,9 @@ const isExternal = (href?: string) => Boolean(href?.startsWith("http"));
         </button>
       ))}
     </nav>
+  </div>
 
-    <ul class="list" id="projects-list">
+  <ul class="list rise" id="projects-list">
       {projects.map((p) => (
         <li data-area={p.area}>
           {p.href ? (
@@ -43,18 +44,22 @@ const isExternal = (href?: string) => Boolean(href?.startsWith("http"));
         </li>
       ))}
     </ul>
-  </div>
 </Base>
 
 <script>
-  const buttons = document.querySelectorAll<HTMLButtonElement>(".filters button");
-  const rows = document.querySelectorAll<HTMLLIElement>("#projects-list li");
-  buttons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const target = btn.dataset.area || "all";
-      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-      rows.forEach((li) => {
-        li.hidden = target !== "all" && li.dataset.area !== target;
+  document.addEventListener("astro:page-load", () => {
+    const list = document.getElementById("projects-list");
+    if (!list || list.dataset.bound) return;
+    list.dataset.bound = "1";
+    const buttons = document.querySelectorAll<HTMLButtonElement>(".filters button");
+    const rows = list.querySelectorAll<HTMLLIElement>("li");
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.area || "all";
+        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        rows.forEach((li) => {
+          li.hidden = target !== "all" && li.dataset.area !== target;
+        });
       });
     });
   });

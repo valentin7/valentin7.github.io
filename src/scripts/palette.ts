@@ -1,12 +1,13 @@
 // The command panel: ⌘K (or Ctrl K, or the hint in the corner) opens a list of everything this site can do.
+import { navigate } from "astro:transitions/client";
 import { projects, site } from "../data/site";
 import type { Water } from "./water";
 
 type Command = { group: string; label: string; hint?: string; words?: string; run: () => void };
 
 const go = (href: string) => {
-  if (href.startsWith("http")) window.open(href, "_blank", "noopener");
-  else location.href = href;
+  if (href.startsWith("http") || href.startsWith("mailto:")) window.open(href, "_blank", "noopener");
+  else navigate(href);
 };
 
 export function startPalette(water: Water | null, toast: (text: string) => void) {

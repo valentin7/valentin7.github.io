@@ -226,6 +226,7 @@ export function startWater(canvas: HTMLCanvasElement): Water {
   const stale = () => { wallsStale = true; };
   addEventListener("scroll", stale, { passive: true });
   addEventListener("load", stale);
+  document.addEventListener("astro:page-load", stale);
 
   // A moving pointer is a fingertip drawn through the water: it holds the surface down a little all
   // along its path, which leaves one smooth wake. Rings come only from clicks.

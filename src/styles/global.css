@@ -53,12 +53,13 @@ main { width: min(560px, calc(100vw - 48px)); margin: 0 auto; padding: 79px 0 12
 .prose a:hover, .inline a:hover, a.inline:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Things arrive one after another */
-.rise > * { opacity: 0; transform: translateY(6px); animation: rise .7s cubic-bezier(.2,.7,.2,1) forwards; }
-.rise > *:nth-child(1) { animation-delay: .05s } .rise > *:nth-child(2) { animation-delay: .12s }
-.rise > *:nth-child(3) { animation-delay: .19s } .rise > *:nth-child(4) { animation-delay: .26s }
-.rise > *:nth-child(5) { animation-delay: .33s } .rise > *:nth-child(6) { animation-delay: .40s }
-.rise > *:nth-child(7) { animation-delay: .47s } .rise > *:nth-child(8) { animation-delay: .54s }
-.rise > *:nth-child(n+9) { animation-delay: .6s }
+.rise > * { opacity: 0; transform: translateY(7px); animation: rise .88s cubic-bezier(.2,.7,.2,1) forwards; }
+.rise > *:nth-child(1) { animation-delay: .06s } .rise > *:nth-child(2) { animation-delay: .15s }
+.rise > *:nth-child(3) { animation-delay: .24s } .rise > *:nth-child(4) { animation-delay: .33s }
+.rise > *:nth-child(5) { animation-delay: .42s } .rise > *:nth-child(6) { animation-delay: .51s }
+.rise > *:nth-child(7) { animation-delay: .60s } .rise > *:nth-child(8) { animation-delay: .69s }
+.rise > *:nth-child(9) { animation-delay: .78s } .rise > *:nth-child(10) { animation-delay: .87s }
+.rise > *:nth-child(n+11) { animation-delay: .94s }
 @keyframes rise { to { opacity: 1; transform: none; } }
 
 .portrait { margin: 0 0 32px; aspect-ratio: 2 / 1; overflow: hidden; background: #000; position: relative; }

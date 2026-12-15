@@ -154,9 +154,11 @@ import gwrPage from "../assets/records/gwr-page-screenshot.png";
 </Base>
 
 <script>
-  const lightbox = document.getElementById("lightbox") as HTMLDialogElement | null;
-  const lightboxImg = lightbox?.querySelector("img");
-  if (lightbox && lightboxImg) {
+  document.addEventListener("astro:page-load", () => {
+    const lightbox = document.getElementById("lightbox") as HTMLDialogElement | null;
+    const lightboxImg = lightbox?.querySelector("img");
+    if (!lightbox || !lightboxImg || lightbox.dataset.bound) return;
+    lightbox.dataset.bound = "1";
     document.querySelectorAll<HTMLButtonElement>(".shot-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         lightboxImg.src = btn.dataset.lightboxSrc || "";
@@ -165,5 +167,5 @@ import gwrPage from "../assets/records/gwr-page-screenshot.png";
       });
     });
     lightbox.addEventListener("click", () => lightbox.close());
-  }
+  });
 </script>

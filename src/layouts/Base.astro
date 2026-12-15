@@ -1,5 +1,6 @@
 ---
 import "@fontsource-variable/rethink-sans";
+import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
 import { site } from "../data/site";
 
@@ -23,13 +24,14 @@ const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWi
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
+    <ClientRouter />
   </head>
   <body>
-    <canvas id="water" aria-hidden="true"></canvas>
+    <canvas id="water" aria-hidden="true" transition:persist="water"></canvas>
     <nav class="rail" aria-label="Main">
       {site.nav.map((item) => <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>{item.label}<svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 4.6C24 3 61 2.3 97 3.2C99.6 3.3 99.4 4.1 96 4.2C70 5 38 6.1 9 7.7" /></svg></a>)}
     </nav>
-    <main>
+    <main transition:animate="none">
       <div class="top">
         {heading ? <h1>{heading}</h1> : <h1 id="name">{site.name}</h1>}
         <a class="handle" href={site.handleUrl} target="_blank" rel="noopener">{site.handle}</a>
@@ -40,9 +42,9 @@ const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWi
         <a href="/rss.xml">RSS</a>
       </footer>
     </main>
-    <div id="toast" role="status"></div>
-    <button class="k-hint" type="button" aria-label="Open the command panel"><kbd>⌘</kbd><kbd>K</kbd></button>
-    <dialog id="palette" aria-label="Command panel">
+    <div id="toast" role="status" transition:persist="toast"></div>
+    <button class="k-hint" type="button" aria-label="Open the command panel" transition:persist="k-hint"><kbd>⌘</kbd><kbd>K</kbd></button>
+    <dialog id="palette" aria-label="Command panel" transition:persist="palette">
       <input type="text" placeholder="Go somewhere, find a post, do something" aria-label="Command" autocomplete="off" spellcheck="false" />
       <ul role="listbox"></ul>
       <p class="keys"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> choose</span><span><kbd>esc</kbd> close</span></p>
