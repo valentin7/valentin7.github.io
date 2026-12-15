@@ -93,7 +93,7 @@ export const projects: Project[] = [
   {
     name: "Theodorus frequencies",
     note: "Lean proof",
-    what: "Fun experiment on a flight with AI agents. Lean proof of exact limiting frequencies for OEIS A172164 on the spiral of Theodorus.",
+    what: "Fun while on a flight, with AI agents. Lean proof of exact limiting frequencies for OEIS A172164 on the spiral of Theodorus.",
     href: "https://github.com/valentin7/theodorus-frequencies",
     area: "Math",
     status: "past",

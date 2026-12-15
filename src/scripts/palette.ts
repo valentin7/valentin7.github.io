@@ -29,7 +29,6 @@ export function startPalette(water: Water | null, toast: (text: string) => void)
     ...projects.filter((p) => p.href).map((p): Command => ({ group: "Projects", label: p.name, hint: p.note, words: p.what, run: () => go(p.href!) })),
     ...site.links.map((link): Command => ({ group: "Say hello", label: link.label, words: "contact social", run: () => go(link.href) })),
     { group: "This page", label: "Copy link to this page", words: "share url", run: () => { navigator.clipboard?.writeText(location.href).then(() => toast("Link copied.")); } },
-    { group: "This page", label: "See this site in 2018", words: "old version time machine", run: () => go("/2018") },
     ...(water ? [
       { group: "Water", label: "Make it rain", words: "play drops storm", run: () => { water.rain(9000); } },
       { group: "Water", label: "Send a wave", words: "play surf sweep", run: () => { water.sweep(); } },
