@@ -37,9 +37,10 @@ body.reading-focus #water { opacity: 0; transition: opacity .5s ease; }
    Hovering another item sketches a lighter one. */
 .rail a { position: relative; }
 .rail a svg { position: absolute; left: -3px; bottom: -6px; width: calc(100% + 9px); height: 9px; overflow: visible; pointer-events: none;
-  fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: .4; }
+  fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity .2s; }
 /* One pen stroke: out to the right, then back. Drawn by sliding the dash along the path. */
 .rail a svg path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .5s cubic-bezier(.45,.05,.35,1); }
+.rail a:hover svg { opacity: .4; }
 .rail a:hover svg path { stroke-dashoffset: 0; }
 .rail a[aria-current="page"] svg { opacity: 1; }
 .rail a[aria-current="page"] svg path { stroke-dashoffset: 0; animation: scribble .8s .25s cubic-bezier(.45,.05,.35,1) backwards; }
@@ -85,9 +86,10 @@ main { width: min(560px, calc(100vw - 48px)); margin: 0 auto; padding: 79px 0 12
 .filters button:hover, .filters button[aria-pressed="true"] { color: var(--ink); }
 .filters button svg {
   position: absolute; left: -3px; bottom: -5px; width: calc(100% + 6px); height: 8px; overflow: visible;
-  pointer-events: none; fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: .4;
+  pointer-events: none; fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity .2s;
 }
 .filters button svg path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .45s cubic-bezier(.45,.05,.35,1); }
+.filters button:hover svg { opacity: .4; }
 .filters button:hover svg path { stroke-dashoffset: 0; }
 .filters button[aria-pressed="true"] svg { opacity: 1; }
 .filters button[aria-pressed="true"] svg path { stroke-dashoffset: 0; }
@@ -130,13 +132,14 @@ main { width: min(560px, calc(100vw - 48px)); margin: 0 auto; padding: 79px 0 12
 .subscribe-field .crayon-line {
   position: absolute; left: -2px; bottom: -5px; width: calc(100% + 4px); height: 10px;
   overflow: visible; pointer-events: none; fill: none; stroke: var(--accent);
-  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: .45;
+  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: 0;
   transition: opacity .25s;
 }
 .subscribe-field .crayon-line path {
   stroke-dasharray: 1; stroke-dashoffset: 1;
   transition: stroke-dashoffset .65s cubic-bezier(.45,.05,.35,1);
 }
+.subscribe-field:hover .crayon-line { opacity: .45; }
 .subscribe-field:hover .crayon-line path { stroke-dashoffset: 0; }
 .subscribe-field:focus-within .crayon-line { opacity: 1; }
 .subscribe-field:focus-within .crayon-line path { stroke-dashoffset: 0; }
@@ -154,12 +157,14 @@ main { width: min(560px, calc(100vw - 48px)); margin: 0 auto; padding: 79px 0 12
 .subscribe-btn .crayon-line {
   position: absolute; left: -3px; bottom: -2px; width: calc(100% + 8px); height: 9px;
   overflow: visible; pointer-events: none; fill: none; stroke: var(--accent);
-  stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: .7;
+  stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity .2s;
 }
 .subscribe-btn .crayon-line path {
   stroke-dasharray: 1; stroke-dashoffset: 1;
   transition: stroke-dashoffset .5s cubic-bezier(.45,.05,.35,1);
 }
+.subscribe-btn:hover .crayon-line,
+.subscribe-btn:focus-visible .crayon-line { opacity: .7; }
 .subscribe-btn:hover .crayon-line path,
 .subscribe-btn:focus-visible .crayon-line path { stroke-dashoffset: 0; }
 .subscribe-status { margin: 10px 0 0; min-height: 22px; font-size: 14px; }
