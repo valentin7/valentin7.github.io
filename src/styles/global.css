@@ -25,7 +25,8 @@ body.reading-focus .rail,
 body.reading-focus .top,
 body.reading-focus .post-after > *,
 body.reading-focus footer { opacity: .14; transition: opacity .6s ease; }
-body.reading-focus .k-hint { opacity: .12; transition: color .2s, opacity .6s ease; }
+body.reading-focus .k-hint,
+body.reading-focus .water-reset { opacity: .12; transition: color .2s, opacity .6s ease; }
 body.reading-focus #water { opacity: 0; transition: opacity .5s ease; }
 
 /* Left rail */
@@ -195,6 +196,11 @@ footer a:hover { color: var(--ink); }
 kbd { font: inherit; }
 .k-hint { position: fixed; right: 20px; bottom: 20px; z-index: 6; display: flex; gap: 3px; padding: 0; border: 0; background: none;
   font: inherit; font-size: 12px; color: var(--muted); cursor: pointer; transition: color .2s, opacity .35s ease; }
+.water-reset { position: fixed; top: 20px; right: 20px; z-index: 6; padding: 3px 8px; border: 1px solid var(--line); border-radius: 6px;
+  background: color-mix(in srgb, var(--paper) 88%, transparent); font: inherit; font-size: 12px; color: var(--muted);
+  cursor: pointer; transition: color .2s, border-color .2s, opacity .35s ease; }
+.water-reset:hover { color: var(--ink); border-color: color-mix(in srgb, var(--ink) 20%, transparent); }
+.water-reset[hidden] { display: none; }
 .k-hint kbd, .keys kbd { min-width: 20px; padding: 0 5px; line-height: 20px; text-align: center; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); }
 .k-hint:hover { color: var(--ink); }
 #palette { width: min(520px, calc(100vw - 32px)); max-height: min(440px, 70vh); margin: 14vh auto auto; padding: 0; overflow: hidden;

@@ -43,6 +43,7 @@ const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWi
       </footer>
     </main>
     <div id="toast" role="status" transition:persist="toast"></div>
+    <button id="reset-water" class="water-reset" type="button" hidden transition:persist="water-reset">Reset water color</button>
     <button class="k-hint" type="button" aria-label="Open the command panel" transition:persist="k-hint"><kbd>⌘</kbd><kbd>K</kbd></button>
     <dialog id="palette" aria-label="Command panel" transition:persist="palette">
       <input type="text" placeholder="Go somewhere, find a post, do something" aria-label="Command" autocomplete="off" spellcheck="false" />

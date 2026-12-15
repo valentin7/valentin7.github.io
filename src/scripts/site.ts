@@ -36,21 +36,27 @@ document.addEventListener("pointermove", (e) => {
 document.addEventListener("pointerleave", () => setFocus(false));
 window.addEventListener("blur", () => setFocus(false));
 document.addEventListener("astro:before-preparation", () => setFocus(false));
+const resetWaterBtn = document.getElementById("reset-water") as HTMLButtonElement | null;
+if (resetWaterBtn && water) {
+  resetWaterBtn.addEventListener("click", () => {
+    water.resetTint();
+    resetWaterBtn.hidden = true;
+  });
+}
+
 document.addEventListener("astro:page-load", () => {
   if (!document.querySelector(".reading-zone")) setFocus(false);
   document.querySelectorAll<HTMLButtonElement>("[data-ripple-lo]").forEach((btn) => {
     if (btn.dataset.bound) return;
     btn.dataset.bound = "1";
-    btn.addEventListener("click", (e) => {
+    btn.addEventListener("pointerdown", () => {
       if (!water) return;
       const parse = (v?: string) => v?.split(",").map(Number) as [number, number, number] | undefined;
       const lo = parse(btn.dataset.rippleLo);
       const hi = parse(btn.dataset.rippleHi);
       if (lo && lo.length === 3) {
         water.tint(lo, hi && hi.length === 3 ? hi : undefined, 48);
-        water.drop(e.clientX, e.clientY, 1.35);
-        const frame = btn.closest(".portrait")?.getBoundingClientRect();
-        if (frame) water.drop(e.clientX, frame.bottom + 18, 1.15);
+        if (resetWaterBtn) resetWaterBtn.hidden = false;
       }
     });
   });

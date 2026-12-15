@@ -19,6 +19,7 @@ export type Water = {
   sweep(): void;
   rain(ms: number): void;
   tint(lo: [number, number, number], hi?: [number, number, number], maxLoAlpha?: number): void;
+  resetTint(): void;
 };
 
 type Rect = { x0: number; y0: number; x1: number; y1: number };
@@ -38,6 +39,7 @@ export function startWater(canvas: HTMLCanvasElement): Water {
   let rings: Ring[] = [];
   let image: ImageData;
   let hi = [255, 255, 255], lo = [0, 0, 0];
+  let defaultHi = [255, 255, 255], defaultLo = [0, 0, 0];
   let targetHi = [255, 255, 255], targetLo = [0, 0, 0];
   let maxLo = 26, targetMaxLo = 26;
   let running = false;
@@ -49,6 +51,8 @@ export function startWater(canvas: HTMLCanvasElement): Water {
     const parse = (v: string, d: number[]) => { const p = v.split(",").map(Number); return p.length === 3 && p.every(Number.isFinite) ? p : d; };
     hi = parse(s.getPropertyValue("--ripple-hi"), hi);
     lo = parse(s.getPropertyValue("--ripple-lo"), lo);
+    defaultHi = [...hi];
+    defaultLo = [...lo];
     targetHi = [...hi];
     targetLo = [...lo];
   };
@@ -284,6 +288,12 @@ export function startWater(canvas: HTMLCanvasElement): Water {
       targetLo = [...nextLo];
       if (nextHi) targetHi = [...nextHi];
       targetMaxLo = nextMaxLo;
+      wake();
+    },
+    resetTint() {
+      targetLo = [...defaultLo];
+      targetHi = [...defaultHi];
+      targetMaxLo = 26;
       wake();
     },
   };
