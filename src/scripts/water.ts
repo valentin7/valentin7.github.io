@@ -18,6 +18,7 @@ export type Water = {
   drop(x: number, y: number, strength?: number): void;
   sweep(): void;
   rain(ms: number): void;
+  tint(lo: [number, number, number], hi?: [number, number, number], maxLoAlpha?: number): void;
 };
 
 type Rect = { x0: number; y0: number; x1: number; y1: number };
@@ -37,6 +38,8 @@ export function startWater(canvas: HTMLCanvasElement): Water {
   let rings: Ring[] = [];
   let image: ImageData;
   let hi = [255, 255, 255], lo = [0, 0, 0];
+  let targetHi = [255, 255, 255], targetLo = [0, 0, 0];
+  let maxLo = 26, targetMaxLo = 26;
   let running = false;
   let rainUntil = 0;
   let last = 0, acc = 0, energy = 99;
@@ -46,6 +49,8 @@ export function startWater(canvas: HTMLCanvasElement): Water {
     const parse = (v: string, d: number[]) => { const p = v.split(",").map(Number); return p.length === 3 && p.every(Number.isFinite) ? p : d; };
     hi = parse(s.getPropertyValue("--ripple-hi"), hi);
     lo = parse(s.getPropertyValue("--ripple-lo"), lo);
+    targetHi = [...hi];
+    targetLo = [...lo];
   };
 
   const resize = () => {
@@ -185,6 +190,11 @@ export function startWater(canvas: HTMLCanvasElement): Water {
   };
 
   const draw = (now: number) => {
+    for (let k = 0; k < 3; k++) {
+      lo[k] += (targetLo[k] - lo[k]) * 0.14;
+      hi[k] += (targetHi[k] - hi[k]) * 0.14;
+    }
+    maxLo += (targetMaxLo - maxLo) * 0.14;
     const px = image.data;
     surface.set(cur);
     addRings(now);
@@ -197,7 +207,7 @@ export function startWater(canvas: HTMLCanvasElement): Water {
         const c0 = surface[i];
         const s = ((wall[i - 1] ? c0 : surface[i - 1]) - (wall[i + 1] ? c0 : surface[i + 1])) + ((wall[i - w] ? c0 : surface[i - w]) - (wall[i + w] ? c0 : surface[i + w]));
         const c = s > 0 ? hi : lo;
-        const a = Math.min(Math.abs(s) * 110, c === hi ? 90 : 26);
+        const a = Math.min(Math.abs(s) * (c === hi ? 110 : 140), c === hi ? 90 : maxLo);
         px[o] = c[0]; px[o + 1] = c[1]; px[o + 2] = c[2]; px[o + 3] = a;
       }
     }
@@ -270,5 +280,11 @@ export function startWater(canvas: HTMLCanvasElement): Water {
     drop,
     sweep() { for (let y = 1; y < h - 1; y++) for (let x = 1; x < 7; x++) if (!wall[y * w + x]) cur[y * w + x] -= 3.2; wake(); },
     rain(ms) { rainUntil = performance.now() + ms; wake(); },
+    tint(nextLo, nextHi, nextMaxLo = 44) {
+      targetLo = [...nextLo];
+      if (nextHi) targetHi = [...nextHi];
+      targetMaxLo = nextMaxLo;
+      wake();
+    },
   };
 }
