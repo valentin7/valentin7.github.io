@@ -1,5 +1,8 @@
+import { inject } from "@vercel/analytics";
 import { startPalette } from "./palette";
 import { startWater, type Water } from "./water";
+
+inject();
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const canvas = document.getElementById("water") as HTMLCanvasElement | null;

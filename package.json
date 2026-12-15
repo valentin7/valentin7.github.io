@@ -12,6 +12,7 @@
     "@astrojs/rss": "^4.0.20",
     "@astrojs/vercel": "^10.0.8",
     "@fontsource-variable/rethink-sans": "^5.3.1",
+    "@vercel/analytics": "^2.0.1",
     "astro": "^6.4.8",
     "marked": "^18.4.0",
     "sharp": "^0.35.6"
