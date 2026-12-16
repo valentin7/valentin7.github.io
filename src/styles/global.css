@@ -54,6 +54,18 @@ main { width: min(560px, calc(100vw - 48px)); margin: 0 auto; padding: 79px 0 12
 .prose a, .inline a, a.inline { color: var(--accent); }
 .prose a:hover, .inline a:hover, a.inline:hover { text-decoration: underline; text-underline-offset: 3px; }
 
+/* Inline hover tooltip (e.g. "chipmunk speed") */
+.tip { position: relative; border-bottom: 1px dotted var(--muted); cursor: help; }
+.tip::after {
+  content: attr(data-tip);
+  position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translate(-50%, 4px);
+  width: max-content; max-width: 240px; padding: 6px 10px; border-radius: 7px;
+  background: var(--ink); color: var(--paper); font-size: 13px; line-height: 18px;
+  text-align: center; pointer-events: none; opacity: 0; z-index: 8;
+  transition: opacity .2s ease, transform .2s ease;
+}
+.tip:hover::after, .tip:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+
 /* Things arrive one after another */
 .rise > * { opacity: 0; transform: translateY(7px); animation: rise .88s cubic-bezier(.2,.7,.2,1) forwards; }
 .rise > *:nth-child(1) { animation-delay: .06s } .rise > *:nth-child(2) { animation-delay: .15s }
