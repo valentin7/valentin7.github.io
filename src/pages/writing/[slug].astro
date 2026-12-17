@@ -2,36 +2,45 @@
 import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import Subscribe from "../../components/Subscribe.astro";
-import { cacheBriefly, getPosts, formatDate, readingTime } from "../../data/posts";
+import { cacheBriefly, getPost, formatDate, readingTime } from "../../data/posts";
 
 export const prerender = false;
 
-const posts = await getPosts();
-const index = posts.findIndex((p) => p.slug === Astro.params.slug);
-const post = posts[index];
-if (!post) return new Response("Not found", { status: 404 });
+const found = await getPost(Astro.params.slug ?? "");
+if (!found) return new Response("Not found", { status: 404 });
 cacheBriefly(Astro.response);
-const newer = posts[index - 1];
-const older = posts[index + 1];
+const { post, parent, newer, older } = found;
 const Content = post.entry ? (await render(post.entry)).Content : null;
 ---
 <Base title={post.title} description={post.summary} heading="Writing">
   <article class="rise">
     <div class="reading-zone">
       <header class="post-head">
-        <h1>{post.title}</h1>
-        <p class="muted">{formatDate(post.date)} · {readingTime(post.words)}{post.draft && " · Draft, only visible to you"}</p>
+        {parent && <p class="muted post-up"><a href={`/writing/${parent.slug}`}>← {parent.title}</a></p>}
+        <h1 data-live-title>{post.title}</h1>
+        {!parent && <p class="muted">{formatDate(post.date)} · {readingTime(post.words)}{post.draft && " · Draft, only visible to you"}</p>}
       </header>
-      <div class="prose">{Content ? <Content /> : <Fragment set:html={post.html} />}</div>
+      {Content ? (
+        <div class="prose"><Content /></div>
+      ) : (
+        <div class="prose" data-live-post={post.live ? JSON.stringify(post.live) : undefined} set:html={post.html} />
+      )}
     </div>
     <div class="post-after">
       <section style="margin-top:40px">
         <Subscribe prompt="Liked this? Join for the occasional email with ideas and links worth keeping." />
       </section>
-      <nav class="post-foot" aria-label="More writing">
-        <span>{older && <a href={`/writing/${older.slug}`}>← {older.title}</a>}</span>
-        <span>{newer && <a href={`/writing/${newer.slug}`}>{newer.title} →</a>}</span>
-      </nav>
+      {!parent && (
+        <nav class="post-foot" aria-label="More writing">
+          <span>{older && <a href={`/writing/${older.slug}`}>← {older.title}</a>}</span>
+          <span>{newer && <a href={`/writing/${newer.slug}`}>{newer.title} →</a>}</span>
+        </nav>
+      )}
     </div>
   </article>
 </Base>
+
+<script>
+  import { watchLivePost } from "../../scripts/live-post";
+  document.addEventListener("astro:page-load", watchLivePost);
+</script>

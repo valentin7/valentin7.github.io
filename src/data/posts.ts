@@ -1,6 +1,7 @@
 import { site } from "./site";
 import { type CollectionEntry, getCollection } from "astro:content";
 import { Marked } from "marked";
+import { type Feed, type FeedLive, feedSlugs, localizeLinks } from "./feed";
 
 /**
  * Posts come from two places and look the same to the pages that show them:
@@ -19,10 +20,13 @@ export interface Post {
   entry?: CollectionEntry<"writing">;
   /** Wide Angle Life posts: the writing, already turned into HTML. */
   html?: string;
+  /** Wide Angle Life posts: the page's id there. */
+  id?: string;
+  /** Wide Angle Life pages inside a post: the id of the page it's in. */
+  parent?: string;
+  /** Wide Angle Life posts, when the feed says where publishes are announced. */
+  live?: LiveInfo;
 }
-
-interface FeedPage { id: string; title: string; parent: string | null; created?: string; summary: string; markdown: string }
-interface Feed { updatedAt?: string; pages: FeedPage[] }
 
 const FEED: string = process.env.WAL_BLOG_FEED ?? import.meta.env.WAL_BLOG_FEED ?? site.blogFeed;
 export const usesFeed = FEED !== "";
@@ -31,48 +35,58 @@ const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
 // The words are the author's own, but a "<" in them is text, never markup.
 const marked = new Marked({ gfm: true, renderer: { html: ({ text }) => escapeHtml(text) } });
 
-const slugify = (s: string) =>
-  s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+/** What an open post needs to update itself when it's published again (scripts/live-post.ts). */
+export interface LiveInfo extends FeedLive {
+  feed: string;
+  id: string;
+  updatedAt: string;
+}
 
-let cached: { at: number; posts: Post[] } | null = null;
+interface FeedRead {
+  /** The posts: pages directly inside the published page. */
+  posts: Post[];
+  /** Pages inside posts: they have an address here but aren't listed. */
+  inner: Post[];
+}
 
-async function feedPosts(): Promise<Post[]> {
-  if (!usesFeed) return [];
-  if (cached && Date.now() - cached.at < 30_000) return cached.posts;
+let cached: { at: number; read: FeedRead } | null = null;
+const NONE: FeedRead = { posts: [], inner: [] };
+
+async function readFeed(taken: Set<string>): Promise<FeedRead> {
+  if (!usesFeed) return NONE;
+  if (cached && Date.now() - cached.at < 30_000) return cached.read;
   try {
     const res = await fetch(FEED, { signal: AbortSignal.timeout(4000) });
     if (!res.ok) throw new Error(`Feed answered ${res.status}`);
     const feed = (await res.json()) as Feed;
-    const seen = new Set<string>();
-    const posts = feed.pages
-      .filter((p) => p.parent === null)
-      .map((p): Post => {
-        let slug = slugify(p.title) || p.id.toLowerCase();
-        if (seen.has(slug)) slug = `${slug}-${slugify(p.id).slice(0, 6)}`;
-        seen.add(slug);
-        return {
-          slug,
-          title: p.title,
-          date: localDay(new Date(p.created ?? feed.updatedAt ?? Date.now())),
-          summary: p.summary || undefined,
-          draft: false,
-          words: p.markdown.split(/\s+/).length,
-          html: marked.parse(p.markdown, { async: false }),
-        };
-      });
-    cached = { at: Date.now(), posts };
-    return posts;
+    const slugs = feedSlugs(feed.pages, taken);
+    const all = feed.pages.map((p): Post => ({
+      id: p.id,
+      slug: slugs.get(p.id) as string,
+      title: p.title,
+      date: localDay(new Date(p.created ?? feed.updatedAt ?? Date.now())),
+      summary: p.summary || undefined,
+      draft: false,
+      words: p.markdown.split(/\s+/).length,
+      html: localizeLinks(p.html ?? marked.parse(p.markdown, { async: false }), slugs),
+      parent: p.parent ?? undefined,
+      ...(feed.live
+        ? { live: { ...feed.live, feed: FEED, id: p.id, updatedAt: feed.updatedAt ?? "" } }
+        : {}),
+    }));
+    const read = { posts: all.filter((p) => !p.parent), inner: all.filter((p) => p.parent) };
+    cached = { at: Date.now(), read };
+    return read;
   } catch (e) {
     console.error("Could not read the Wide Angle Life feed:", e);
     // A stumble on their side shouldn't empty this site: show what we last had.
-    return cached?.posts ?? [];
+    return cached?.read ?? NONE;
   }
 }
 
-// Drafts show while you're running the site locally and never reach the real site.
-export async function getPosts(): Promise<Post[]> {
+async function localPosts(): Promise<Post[]> {
   const files = await getCollection("writing", ({ data }) => import.meta.env.DEV || !data.draft);
-  const local = files.map((entry): Post => ({
+  return files.map((entry): Post => ({
     slug: entry.id,
     title: entry.data.title,
     date: entry.data.date,
@@ -81,9 +95,28 @@ export async function getPosts(): Promise<Post[]> {
     words: (entry.body ?? "").split(/\s+/).length,
     entry,
   }));
-  const taken = new Set(local.map((p) => p.slug));
-  const all = [...local, ...(await feedPosts()).filter((p) => !taken.has(p.slug))];
-  return all.sort((a, b) => b.date.valueOf() - a.date.valueOf());
+}
+
+const newestFirst = (a: Post, b: Post) => b.date.valueOf() - a.date.valueOf();
+
+// Drafts show while you're running the site locally and never reach the real site.
+export async function getPosts(): Promise<Post[]> {
+  const local = await localPosts();
+  const { posts } = await readFeed(new Set(local.map((p) => p.slug)));
+  return [...local, ...posts].sort(newestFirst);
+}
+
+/** A post, or a page inside one, by its address; with the posts before and after it when it's a post. */
+export async function getPost(slug: string): Promise<{ post: Post; parent?: Post; newer?: Post; older?: Post } | null> {
+  const local = await localPosts();
+  const { posts, inner } = await readFeed(new Set(local.map((p) => p.slug)));
+  const listed = [...local, ...posts].sort(newestFirst);
+  const i = listed.findIndex((p) => p.slug === slug);
+  if (i >= 0) return { post: listed[i] as Post, newer: listed[i - 1], older: listed[i + 1] };
+  const post = inner.find((p) => p.slug === slug);
+  if (!post) return null;
+  const byId = new Map([...posts, ...inner].map((p) => [p.id, p]));
+  return { post, parent: post.parent ? byId.get(post.parent) : undefined };
 }
 
 /** Tell Vercel's edge to keep a page for a minute, and to refresh it in the background after that. */
