@@ -258,6 +258,7 @@ main { width: min(560px, calc(100vw - 48px)); margin: 0 auto; padding: 79px 0 12
 .post-up a:hover { color: var(--ink); }
 
 /* Writing from Wide Angle Life (its feed's HTML: wal-… classes) */
+.prose iframe.wal-html { display: block; width: 100%; border: 0; margin: 0 0 20px; background: transparent; }
 .prose li > ul, .prose li > ol { margin-bottom: 0; }
 .prose .wal-todo { list-style: none; padding-left: 0; }
 .prose .wal-todo input { margin: 0 6px 0 0; accent-color: var(--accent); }

@@ -5,6 +5,7 @@
  * the copy from before.
  */
 import { type Feed, feedSlugs, localizeLinks } from "../data/feed";
+import { sizeWalEmbeds } from "./wal-embeds";
 
 interface LiveInfo {
   url: string;
@@ -51,6 +52,7 @@ export function watchLivePost() {
       // Addresses for sub-pages, the way the server made them. Posts written as files here could
       // shift a clash's suffix; the server's address wins on the next load.
       el.innerHTML = localizeLinks(page.html, feedSlugs(feed.pages));
+      sizeWalEmbeds();
       const title = document.querySelector("[data-live-title]");
       if (title && title.textContent !== page.title) {
         title.textContent = page.title;
