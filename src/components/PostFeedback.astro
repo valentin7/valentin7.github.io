@@ -14,7 +14,7 @@ const mailtoHref = `mailto:valpe70@gmail.com?subject=${encodeURIComponent(
   <div class="feedback-bar">
     <button type="button" class="feedback-plus" data-plus>
       <span class="plus-icon" aria-hidden="true">{wip ? "↑" : "+1"}</span>
-      <span class="plus-label">{wip ? "Nudge me to expand this" : "Worth keeping"}</span>
+      <span class="plus-label">{wip ? "Nudge me to finish this" : "More on this"}</span>
       <span class="plus-count muted" data-count hidden></span>
     </button>
     <button type="button" class="feedback-toggle" data-note-toggle aria-expanded="false">
@@ -81,7 +81,7 @@ const mailtoHref = `mailto:valpe70@gmail.com?subject=${encodeURIComponent(
       } catch {}
 
       const renderCount = () => {
-        if (count !== null && count > 0) {
+        if (count !== null && count >= 10) {
           countEl.textContent = `· ${count}`;
           countEl.hidden = false;
         }
@@ -91,7 +91,7 @@ const mailtoHref = `mailto:valpe70@gmail.com?subject=${encodeURIComponent(
         voted = true;
         plusBtn.classList.add("is-voted");
         plusBtn.disabled = true;
-        plusLabel.textContent = isWip ? "Nudged, thank you" : "Noted, thank you";
+        plusLabel.textContent = isWip ? "Nudged, thanks" : "Noted, thanks";
       };
 
       if (voted) markVoted();
