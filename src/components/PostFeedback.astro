@@ -1,0 +1,177 @@
+---
+interface Props {
+  slug: string;
+  title: string;
+  wip?: boolean;
+}
+
+const { slug, title, wip = false } = Astro.props;
+const mailtoHref = `mailto:valpe70@gmail.com?subject=${encodeURIComponent(
+  wip ? `Expand "${title}"` : `Re: ${title}`,
+)}`;
+---
+<section class="feedback" id="feedback" data-feedback data-slug={slug} data-title={title} data-wip={wip ? "1" : "0"}>
+  <div class="feedback-bar">
+    <button type="button" class="feedback-plus" data-plus>
+      <span class="plus-icon" aria-hidden="true">{wip ? "↑" : "+1"}</span>
+      <span class="plus-label">{wip ? "Nudge me to expand this" : "Worth keeping"}</span>
+      <span class="plus-count muted" data-count hidden></span>
+    </button>
+    <button type="button" class="feedback-toggle" data-note-toggle aria-expanded="false">
+      {wip ? "Ask about a part / leave feedback" : "Leave a note"}
+    </button>
+  </div>
+
+  <form class="feedback-form" data-note-form hidden>
+    <label class="feedback-field">
+      <span class="sr-only">Your note</span>
+      <textarea
+        name="message"
+        rows="3"
+        placeholder={wip
+          ? "Which part should I finish, expand, or pressure-test?"
+          : "Any thoughts, pushback, or related links?"}
+        required
+      ></textarea>
+    </label>
+    <div class="feedback-row">
+      <label class="feedback-contact">
+        <span class="sr-only">Optional email or X handle</span>
+        <input
+          type="text"
+          name="contact"
+          placeholder="Email or @handle (optional, if you'd like a reply)"
+          autocomplete="email"
+        />
+      </label>
+      <button type="submit" class="subscribe-btn">
+        <span>Send</span>
+        <span class="arrow" aria-hidden="true">→</span>
+      </button>
+    </div>
+  </form>
+
+  <p class="feedback-status muted inline" data-status data-mailto={mailtoHref} role="status" aria-live="polite"></p>
+</section>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLElement>("[data-feedback]").forEach((root) => {
+      if (root.dataset.bound) return;
+      root.dataset.bound = "1";
+
+      const slug = root.dataset.slug || "";
+      const title = root.dataset.title || "";
+      const isWip = root.dataset.wip === "1";
+      const storageKey = `vp:plus:${slug}`;
+
+      const plusBtn = root.querySelector<HTMLButtonElement>("[data-plus]");
+      const plusLabel = root.querySelector<HTMLElement>(".plus-label");
+      const countEl = root.querySelector<HTMLElement>("[data-count]");
+      const toggleBtn = root.querySelector<HTMLButtonElement>("[data-note-toggle]");
+      const form = root.querySelector<HTMLFormElement>("[data-note-form]");
+      const status = root.querySelector<HTMLElement>("[data-status]");
+      if (!plusBtn || !plusLabel || !countEl || !toggleBtn || !form || !status) return;
+
+      const mailto = status.dataset.mailto || "mailto:valpe70@gmail.com";
+      let count: number | null = null;
+      let voted = false;
+      try {
+        voted = localStorage.getItem(storageKey) === "1";
+      } catch {}
+
+      const renderCount = () => {
+        if (count !== null && count > 0) {
+          countEl.textContent = `· ${count}`;
+          countEl.hidden = false;
+        }
+      };
+
+      const markVoted = () => {
+        voted = true;
+        plusBtn.classList.add("is-voted");
+        plusBtn.disabled = true;
+        plusLabel.textContent = isWip ? "Nudged, thank you" : "Noted, thank you";
+      };
+
+      if (voted) markVoted();
+
+      void fetch(`/api/feedback?slug=${encodeURIComponent(slug)}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data: { count?: number | null } | null) => {
+          if (typeof data?.count === "number") {
+            count = data.count;
+            renderCount();
+          }
+        })
+        .catch(() => {});
+
+      plusBtn.addEventListener("click", async () => {
+        if (voted) return;
+        markVoted();
+        if (count !== null) {
+          count += 1;
+          renderCount();
+        }
+        try {
+          localStorage.setItem(storageKey, "1");
+        } catch {}
+        try {
+          await fetch("/api/feedback", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ slug, title, kind: "plus_one" }),
+          });
+        } catch {}
+      });
+
+      toggleBtn.addEventListener("click", () => {
+        const opening = form.hidden;
+        form.hidden = !opening;
+        toggleBtn.setAttribute("aria-expanded", String(opening));
+        if (opening) form.querySelector<HTMLTextAreaElement>("textarea")?.focus();
+      });
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const message = String(fd.get("message") || "").trim();
+        const contact = String(fd.get("contact") || "").trim();
+        if (!message) return;
+
+        const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+        const submitSpan = submitBtn?.querySelector("span");
+        if (submitBtn) submitBtn.disabled = true;
+        if (submitSpan) submitSpan.textContent = "Sending…";
+        status.textContent = "";
+
+        try {
+          const res = await fetch("/api/feedback", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ slug, title, kind: "note", message, contact }),
+          });
+          const data = (await res.json()) as { ok?: boolean; configured?: boolean };
+          if (!res.ok || !data.ok) throw new Error("Failed");
+
+          if (data.configured === false) {
+            const fullMailto = `${mailto}&body=${encodeURIComponent(
+              contact ? `${message}\n\n- ${contact}` : message,
+            )}`;
+            status.innerHTML = `Backend storage isn't connected yet. <a href="${fullMailto}">Send this via email instead</a>.`;
+          } else {
+            form.reset();
+            form.hidden = true;
+            toggleBtn.setAttribute("aria-expanded", "false");
+            status.textContent = "Got it! Thanks for taking the time to write.";
+          }
+        } catch {
+          status.innerHTML = `Couldn't send right here. <a href="${mailto}">Email me directly instead</a>.`;
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+          if (submitSpan) submitSpan.textContent = "Send";
+        }
+      });
+    });
+  });
+</script>

@@ -39,7 +39,7 @@ const latest = (await getPosts()).slice(0, 3);
       ></button>
     </figure>
     <p>
-      I love to learn, create, and play across disciplines. I'm driven by the joy of understanding the how and why of things, people, and the world. Beyond that, I try to build useful things, make art, and take on challenges that scare/inspire me and maybe someone else along the way.
+      I love to learn, create, and play across disciplines. I'm driven by the joy of understanding the how and why of things, people, and the world. From there, I build useful things that matter, try to turn most things into art, and take on challenges that scare or inspire me (and hopefully inspire or good-scare other people).
     </p>
     <p class="inline">
       I co-founded <a href="https://studio.com" target="_blank" rel="noopener">Studio.com</a>. We build software and AI-powered experiences with world-class creators such as Kygo, David Blaine, Charlie Puth, Casey Neistat, H.E.R., and hundreds more across 15+ verticals.
@@ -61,7 +61,7 @@ const latest = (await getPosts()).slice(0, 3);
         <ul class="list">
           {latest.map((post) => (
             <li><a href={`/writing/${post.slug}`}>
-              <span><span class="title">{post.title}</span> <span class="sub">· {formatDate(post.date)}</span></span>
+              <span><span class="title">{post.title}</span> {post.wip && <span class="tag wip">WIP</span>} <span class="sub">· {formatDate(post.date)}</span></span>
               <span class="arrow">→</span>
             </a></li>
           ))}

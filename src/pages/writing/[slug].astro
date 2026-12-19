@@ -1,6 +1,7 @@
 ---
 import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
+import PostFeedback from "../../components/PostFeedback.astro";
 import Subscribe from "../../components/Subscribe.astro";
 import { cacheBriefly, getPost, formatDate, readingTime } from "../../data/posts";
 
@@ -18,8 +19,20 @@ const Content = post.entry ? (await render(post.entry)).Content : null;
       <header class="post-head">
         {parent && <p class="muted post-up"><a href={`/writing/${parent.slug}`}>← {parent.title}</a></p>}
         <h1 data-live-title>{post.title}</h1>
-        {!parent && <p class="muted">{formatDate(post.date)} · {readingTime(post.words)}{post.draft && " · Draft, only visible to you"}</p>}
+        {!parent && (
+          <p class="muted post-meta">
+            {formatDate(post.date)} · {readingTime(post.words)}
+            {post.wip && <span class="tag wip">WIP</span>}
+            {post.draft && " · Draft, only visible to you"}
+          </p>
+        )}
       </header>
+      {post.wip && (
+        <aside class="wip-banner inline">
+          <strong>Work in progress:</strong> rough notes I'm still shaping.{" "}
+          <a href="#feedback">Nudge me below</a> if you'd like me to finish or expand a part of this.
+        </aside>
+      )}
       {Content ? (
         <div class="prose"><Content /></div>
       ) : (
@@ -27,7 +40,8 @@ const Content = post.entry ? (await render(post.entry)).Content : null;
       )}
     </div>
     <div class="post-after">
-      <section style="margin-top:40px">
+      {!parent && <PostFeedback slug={post.slug} title={post.title} wip={post.wip} />}
+      <section style="margin-top:36px">
         <Subscribe prompt="Liked this? Join for the occasional email with ideas and links worth keeping." />
       </section>
       {!parent && (

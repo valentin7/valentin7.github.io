@@ -11,6 +11,7 @@ const writing = defineCollection({
     summary: z.string().optional(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
+    wip: z.boolean().default(false),
   }),
 });
 

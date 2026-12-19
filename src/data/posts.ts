@@ -16,6 +16,7 @@ export interface Post {
   date: Date;
   summary?: string;
   draft: boolean;
+  wip: boolean;
   words: number;
   entry?: CollectionEntry<"writing">;
   /** Wide Angle Life posts: the writing, already turned into HTML. */
@@ -52,6 +53,20 @@ interface FeedRead {
 let cached: { at: number; read: FeedRead } | null = null;
 const NONE: FeedRead = { posts: [], inner: [] };
 
+const WIP_TITLE_RE = /^\s*(?:\[(?:wip|draft)\]|🚧)\s*|\s*(?:\[(?:wip|draft)\]|\((?:wip|draft)\))\s*$/gi;
+const WIP_LINE_RE = /(?:^|\r?\n)\s*wip\s*(?:\r?\n|$)/i;
+const WIP_HTML_P_RE = /<p>\s*wip\s*<\/p>/gi;
+
+function parseWip(title: string, markdown: string, html: string) {
+  const titleMatch = WIP_TITLE_RE.test(title);
+  WIP_TITLE_RE.lastIndex = 0;
+  const lineMatch = WIP_LINE_RE.test(markdown);
+  const wip = titleMatch || lineMatch;
+  const cleanTitle = title.replace(WIP_TITLE_RE, "").trim() || title.trim();
+  const cleanHtml = lineMatch ? html.replace(WIP_HTML_P_RE, "") : html;
+  return { wip, title: cleanTitle, html: cleanHtml };
+}
+
 async function readFeed(taken: Set<string>): Promise<FeedRead> {
   if (!usesFeed) return NONE;
   if (cached && Date.now() - cached.at < 30_000) return cached.read;
@@ -60,20 +75,25 @@ async function readFeed(taken: Set<string>): Promise<FeedRead> {
     if (!res.ok) throw new Error(`Feed answered ${res.status}`);
     const feed = (await res.json()) as Feed;
     const slugs = feedSlugs(feed.pages, taken);
-    const all = feed.pages.map((p): Post => ({
-      id: p.id,
-      slug: slugs.get(p.id) as string,
-      title: p.title,
-      date: localDay(new Date(p.created ?? feed.updatedAt ?? Date.now())),
-      summary: p.summary || undefined,
-      draft: false,
-      words: p.markdown.split(/\s+/).length,
-      html: localizeLinks(p.html ?? marked.parse(p.markdown, { async: false }), slugs),
-      parent: p.parent ?? undefined,
-      ...(feed.live
-        ? { live: { ...feed.live, feed: FEED, id: p.id, updatedAt: feed.updatedAt ?? "" } }
-        : {}),
-    }));
+    const all = feed.pages.map((p): Post => {
+      const rawHtml = localizeLinks(p.html ?? marked.parse(p.markdown, { async: false }), slugs);
+      const parsed = parseWip(p.title, p.markdown, rawHtml);
+      return {
+        id: p.id,
+        slug: slugs.get(p.id) as string,
+        title: parsed.title,
+        date: localDay(new Date(p.created ?? feed.updatedAt ?? Date.now())),
+        summary: p.summary || undefined,
+        draft: false,
+        wip: parsed.wip,
+        words: p.markdown.split(/\s+/).length,
+        html: parsed.html,
+        parent: p.parent ?? undefined,
+        ...(feed.live
+          ? { live: { ...feed.live, feed: FEED, id: p.id, updatedAt: feed.updatedAt ?? "" } }
+          : {}),
+      };
+    });
     const read = { posts: all.filter((p) => !p.parent), inner: all.filter((p) => p.parent) };
     cached = { at: Date.now(), read };
     return read;
@@ -92,6 +112,7 @@ async function localPosts(): Promise<Post[]> {
     date: entry.data.date,
     summary: entry.data.summary,
     draft: entry.data.draft,
+    wip: entry.data.wip,
     words: (entry.body ?? "").split(/\s+/).length,
     entry,
   }));
