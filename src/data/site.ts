@@ -7,6 +7,8 @@ export const site = {
   quote: "The best way to predict the future is to invent it.",
   // The Wide Angle Life link whose pages become posts. Set WAL_BLOG_FEED to read from somewhere else, or to "" for none.
   blogFeed: "https://wideanglelife.com/api/published/blog",
+  // Ids of Wide Angle Life pages to leave off this site, even though they're in the feed.
+  hiddenPosts: ["01a2722e-e3c8-7dca-b7db-eef4e587e316"], // "Test of a post on blog"
   // Post dates from Wide Angle Life are shown as the day it was here.
   timeZone: "America/New_York",
   newsletter: {

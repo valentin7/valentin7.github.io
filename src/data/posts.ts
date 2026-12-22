@@ -74,8 +74,9 @@ async function readFeed(taken: Set<string>): Promise<FeedRead> {
     const res = await fetch(FEED, { signal: AbortSignal.timeout(4000) });
     if (!res.ok) throw new Error(`Feed answered ${res.status}`);
     const feed = (await res.json()) as Feed;
-    const slugs = feedSlugs(feed.pages, taken);
-    const all = feed.pages.map((p): Post => {
+    const pages = feed.pages.filter((p) => !site.hiddenPosts.includes(p.id));
+    const slugs = feedSlugs(pages, taken);
+    const all = pages.map((p): Post => {
       const rawHtml = localizeLinks(p.html ?? marked.parse(p.markdown, { async: false }), slugs);
       const parsed = parseWip(p.title, p.markdown, rawHtml);
       return {
