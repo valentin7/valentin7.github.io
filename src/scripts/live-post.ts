@@ -4,7 +4,7 @@
  * The notice carries the copy's hash, which goes on the feed's address so no cache answers with
  * the copy from before.
  */
-import { type Feed, feedSlugs, localizeLinks } from "../data/feed";
+import { type Feed, feedSlugs, localizeLinks, splitSubtitle } from "../data/feed";
 import { sizeWalEmbeds } from "./wal-embeds";
 
 interface LiveInfo {
@@ -51,7 +51,14 @@ export function watchLivePost() {
       shown = feed.updatedAt ?? shown;
       // Addresses for sub-pages, the way the server made them. Posts written as files here could
       // shift a clash's suffix; the server's address wins on the next load.
-      el.innerHTML = localizeLinks(page.html, feedSlugs(feed.pages));
+      const html = localizeLinks(page.html, feedSlugs(feed.pages));
+      const subtitleEl = document.querySelector<HTMLElement>("[data-live-subtitle]");
+      const { subtitle, body } = subtitleEl ? splitSubtitle(html) : { subtitle: undefined, body: html };
+      el.innerHTML = body;
+      if (subtitleEl) {
+        subtitleEl.innerHTML = subtitle ?? "";
+        subtitleEl.hidden = !subtitle;
+      }
       sizeWalEmbeds();
       const title = document.querySelector("[data-live-title]");
       if (title && title.textContent !== page.title) {

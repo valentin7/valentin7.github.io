@@ -189,6 +189,7 @@ main { width: min(560px, calc(100vw - 48px)); margin: 0 auto; padding: 79px 0 12
 /* Posts */
 .post-head { margin-bottom: 32px; }
 .post-head h1 { font-size: 22px; line-height: 30px; letter-spacing: -.01em; }
+.post-subtitle { margin: 4px 0 10px; font-size: 18px; line-height: 27px; color: var(--muted); text-wrap: balance; }
 .post-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
 .wip-banner {
   margin: -12px 0 28px; padding: 12px 15px; border-radius: 6px;
@@ -244,8 +245,9 @@ main { width: min(560px, calc(100vw - 48px)); margin: 0 auto; padding: 79px 0 12
 .feedback-status:empty { display: none; }
 .prose { font-size: 17px; line-height: 28px; }
 .prose p { margin-bottom: 20px; }
-.prose h2 { font-size: 17px; margin: 36px 0 10px; font-weight: 400; }
-.prose h3 { margin: 28px 0 8px; color: var(--muted); }
+.prose h2 { font-size: 21px; line-height: 29px; letter-spacing: -.01em; font-weight: 600; margin: 40px 0 12px; text-wrap: balance; }
+.prose h3 { font-size: 18px; line-height: 27px; font-weight: 600; margin: 32px 0 8px; }
+.prose > :is(h2, h3, h4):first-child { margin-top: 0; }
 .prose blockquote { margin: 24px 0; padding-left: 16px; border-left: 2px solid var(--line); color: var(--muted); }
 .prose ul, .prose ol { padding-left: 20px; margin: 0 0 20px; }
 .prose img { max-width: 100%; height: auto; }
@@ -253,7 +255,7 @@ main { width: min(560px, calc(100vw - 48px)); margin: 0 auto; padding: 79px 0 12
 .prose code { font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; background: var(--line); padding: 1px 5px; border-radius: 3px; }
 .prose pre { padding: 14px 16px; border-radius: 6px; overflow-x: auto; background: var(--line) !important; margin: 0 0 20px; }
 .prose pre code { background: none; padding: 0; }
-.prose h4 { margin: 24px 0 6px; color: var(--muted); font-weight: 400; }
+.prose h4 { font-size: 17px; line-height: 28px; font-weight: 500; margin: 24px 0 6px; }
 .post-up { margin-bottom: 10px; }
 .post-up a:hover { color: var(--ink); }
 

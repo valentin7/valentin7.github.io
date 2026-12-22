@@ -19,6 +19,7 @@ const Content = post.entry ? (await render(post.entry)).Content : null;
       <header class="post-head">
         {parent && <p class="muted post-up"><a href={`/writing/${parent.slug}`}>← {parent.title}</a></p>}
         <h1 data-live-title>{post.title}</h1>
+        {!parent && <p class="post-subtitle" data-live-subtitle hidden={!post.subtitle} set:html={post.subtitle ?? ""} />}
         {!parent && (
           <p class="muted post-meta">
             {formatDate(post.date)} · {readingTime(post.words)}
