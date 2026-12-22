@@ -53,3 +53,14 @@ export function localizeLinks(html: string, slugs: Map<string, string>): string 
     return slug ? `<a class="wal-page" href="/writing/${slug}" data-wal-page="${id}">` : whole;
   });
 }
+
+/**
+ * A heading that opens a post is its subtitle: it moves out of the writing and under the title.
+ * The subtitle is HTML, since the heading can hold links or emphasis.
+ */
+export function splitSubtitle(html: string): { subtitle?: string; body: string } {
+  const m = html.match(/^\s*<h([1-3])\b[^>]*>([\s\S]*?)<\/h\1>/);
+  const subtitle = m?.[2]?.trim();
+  if (!m || !subtitle) return { body: html };
+  return { subtitle, body: html.slice(m[0].length) };
+}

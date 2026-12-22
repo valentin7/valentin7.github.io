@@ -189,6 +189,7 @@ main { width: min(560px, calc(100vw - 48px)); margin: 0 auto; padding: 79px 0 12
 /* Posts */
 .post-head { margin-bottom: 32px; }
 .post-head h1 { font-size: 22px; line-height: 30px; letter-spacing: -.01em; }
+.post-subtitle { margin: 4px 0 10px; font-size: 18px; line-height: 27px; color: var(--muted); text-wrap: balance; }
 .post-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
 .wip-banner {
   margin: -12px 0 28px; padding: 12px 15px; border-radius: 6px;

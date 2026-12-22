@@ -1,7 +1,7 @@
 import { site } from "./site";
 import { type CollectionEntry, getCollection } from "astro:content";
 import { Marked } from "marked";
-import { type Feed, type FeedLive, feedSlugs, localizeLinks } from "./feed";
+import { type Feed, type FeedLive, feedSlugs, localizeLinks, splitSubtitle } from "./feed";
 
 /**
  * Posts come from two places and look the same to the pages that show them:
@@ -19,7 +19,9 @@ export interface Post {
   wip: boolean;
   words: number;
   entry?: CollectionEntry<"writing">;
-  /** Wide Angle Life posts: the writing, already turned into HTML. */
+  /** Wide Angle Life posts: the heading that opens the writing, as HTML. */
+  subtitle?: string;
+  /** Wide Angle Life posts: the rest of the writing, already turned into HTML. */
   html?: string;
   /** Wide Angle Life posts: the page's id there. */
   id?: string;
@@ -79,6 +81,7 @@ async function readFeed(taken: Set<string>): Promise<FeedRead> {
     const all = pages.map((p): Post => {
       const rawHtml = localizeLinks(p.html ?? marked.parse(p.markdown, { async: false }), slugs);
       const parsed = parseWip(p.title, p.markdown, rawHtml);
+      const { subtitle, body } = p.parent ? { subtitle: undefined, body: parsed.html } : splitSubtitle(parsed.html);
       return {
         id: p.id,
         slug: slugs.get(p.id) as string,
@@ -88,7 +91,8 @@ async function readFeed(taken: Set<string>): Promise<FeedRead> {
         draft: false,
         wip: parsed.wip,
         words: p.markdown.split(/\s+/).length,
-        html: parsed.html,
+        subtitle,
+        html: body,
         parent: p.parent ?? undefined,
         ...(feed.live
           ? { live: { ...feed.live, feed: FEED, id: p.id, updatedAt: feed.updatedAt ?? "" } }
