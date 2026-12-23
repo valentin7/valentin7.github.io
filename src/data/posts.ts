@@ -1,7 +1,7 @@
 import { site } from "./site";
 import { type CollectionEntry, getCollection } from "astro:content";
 import { Marked } from "marked";
-import { type Feed, type FeedLive, feedSlugs, localizeLinks, splitSubtitle } from "./feed";
+import { type Feed, type FeedLive, type FeedPage, feedSlugs, localizeLinks, splitSubtitle } from "./feed";
 
 /**
  * Posts come from two places and look the same to the pages that show them:
@@ -69,6 +69,17 @@ function parseWip(title: string, markdown: string, html: string) {
   return { wip, title: cleanTitle, html: cleanHtml };
 }
 
+/** The feed's pages, minus the hidden ones and everything inside them. */
+function withoutHidden(pages: FeedPage[]): FeedPage[] {
+  const hidden = new Set(site.hiddenPosts);
+  let before: number;
+  do {
+    before = hidden.size;
+    for (const p of pages) if (p.parent && hidden.has(p.parent)) hidden.add(p.id);
+  } while (hidden.size > before);
+  return pages.filter((p) => !hidden.has(p.id));
+}
+
 async function readFeed(taken: Set<string>): Promise<FeedRead> {
   if (!usesFeed) return NONE;
   if (cached && Date.now() - cached.at < 30_000) return cached.read;
@@ -76,7 +87,7 @@ async function readFeed(taken: Set<string>): Promise<FeedRead> {
     const res = await fetch(FEED, { signal: AbortSignal.timeout(4000) });
     if (!res.ok) throw new Error(`Feed answered ${res.status}`);
     const feed = (await res.json()) as Feed;
-    const pages = feed.pages.filter((p) => !site.hiddenPosts.includes(p.id));
+    const pages = withoutHidden(feed.pages);
     const slugs = feedSlugs(pages, taken);
     const all = pages.map((p): Post => {
       const rawHtml = localizeLinks(p.html ?? marked.parse(p.markdown, { async: false }), slugs);
@@ -89,7 +100,7 @@ async function readFeed(taken: Set<string>): Promise<FeedRead> {
         date: localDay(new Date(p.created ?? feed.updatedAt ?? Date.now())),
         summary: p.summary || undefined,
         draft: false,
-        wip: parsed.wip,
+        wip: parsed.wip || site.wipPosts.includes(p.id),
         words: p.markdown.split(/\s+/).length,
         subtitle,
         html: body,
