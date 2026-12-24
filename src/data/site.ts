@@ -7,12 +7,6 @@ export const site = {
   quote: "The best way to predict the future is to invent it.",
   // The Wide Angle Life link whose pages become posts. Set WAL_BLOG_FEED to read from somewhere else, or to "" for none.
   blogFeed: "https://wideanglelife.com/api/published/blog",
-  // Ids of Wide Angle Life pages to leave off this site, even though they're in the feed.
-  // Pages inside a hidden page are left off too.
-  hiddenPosts: [
-    "01a2722e-e3c8-7dca-b7db-eef4e587e316", // "Test of a post on blog"
-    "01a2850c-9156-76e1-83ed-d97e69501cb9", // "Direct Value", until Valentin says it's ready
-  ],
   // Ids of Wide Angle Life pages to show as work in progress, on top of any marked "wip" there.
   wipPosts: ["01a2764a-20b2-7f04-ad21-1b1c6744f9a3"], // "Writing might become the new running"
   // Post dates from Wide Angle Life are shown as the day it was here.
