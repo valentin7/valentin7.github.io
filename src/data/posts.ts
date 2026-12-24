@@ -69,17 +69,6 @@ function parseWip(title: string, markdown: string, html: string) {
   return { wip, title: cleanTitle, html: cleanHtml };
 }
 
-/** The feed's pages, minus the hidden ones and everything inside them. */
-function withoutHidden(pages: FeedPage[]): FeedPage[] {
-  const hidden = new Set(site.hiddenPosts);
-  let before: number;
-  do {
-    before = hidden.size;
-    for (const p of pages) if (p.parent && hidden.has(p.parent)) hidden.add(p.id);
-  } while (hidden.size > before);
-  return pages.filter((p) => !hidden.has(p.id));
-}
-
 async function readFeed(taken: Set<string>): Promise<FeedRead> {
   if (!usesFeed) return NONE;
   if (cached && Date.now() - cached.at < 30_000) return cached.read;
@@ -87,7 +76,7 @@ async function readFeed(taken: Set<string>): Promise<FeedRead> {
     const res = await fetch(FEED, { signal: AbortSignal.timeout(4000) });
     if (!res.ok) throw new Error(`Feed answered ${res.status}`);
     const feed = (await res.json()) as Feed;
-    const pages = withoutHidden(feed.pages);
+    const pages = feed.pages;
     const slugs = feedSlugs(pages, taken);
     const all = pages.map((p): Post => {
       const rawHtml = localizeLinks(p.html ?? marked.parse(p.markdown, { async: false }), slugs);
